@@ -1,4 +1,4 @@
-import { memo, useEffect, useId, useMemo, useState } from "react";
+import { memo, useEffect, useId, useMemo, useState, type CSSProperties } from "react";
 import { geoPath, type GeoProjection } from "d3-geo";
 import type { MapThemeId } from "./types";
 import type { ProjectedBounds } from "./mapZoom";
@@ -172,10 +172,16 @@ export const MapThemeLand = memo(function MapThemeLand({
 export const MapThemeCoasts = memo(function MapThemeCoasts({
   theme,
   coastlinePath,
-}: { theme: MapThemeId; coastlinePath: string }) {
+  screenScale,
+}: { theme: MapThemeId; coastlinePath: string; screenScale: number }) {
   if (theme !== "eu4" || !coastlinePath) return null;
   return (
-    <g className="map-theme-coastal-shelves" pointerEvents="none" aria-hidden="true">
+    <g
+      className="map-theme-coastal-shelves"
+      style={{ "--map-coast-scale": Math.min(1, Math.max(0.15, screenScale / 2.4)) } as CSSProperties}
+      pointerEvents="none"
+      aria-hidden="true"
+    >
       <path className="map-theme-shelf-outer" d={coastlinePath} />
       <path className="map-theme-shelf-middle" d={coastlinePath} />
       <path className="map-theme-shelf-inner" d={coastlinePath} />

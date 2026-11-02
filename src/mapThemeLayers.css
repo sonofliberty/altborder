@@ -56,17 +56,17 @@
 }
 
 .map-theme-shelf-outer {
-  stroke-width: 18;
+  stroke-width: calc(18px * var(--map-coast-scale, 1));
   stroke-opacity: 0.08;
 }
 
 .map-theme-shelf-middle {
-  stroke-width: 10;
+  stroke-width: calc(10px * var(--map-coast-scale, 1));
   stroke-opacity: 0.12;
 }
 
 .map-theme-shelf-inner {
-  stroke-width: 4;
+  stroke-width: calc(4px * var(--map-coast-scale, 1));
   stroke-opacity: 0.18;
 }
 

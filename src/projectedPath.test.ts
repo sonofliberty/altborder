@@ -15,6 +15,36 @@ const renderPathOptions = {
 };
 
 describe("projected path layout", () => {
+  it("checks fill closures at the same precision as the rendered path", () => {
+    const geometry: Geometry = {
+      type: "Polygon",
+      coordinates: [[[0, 10.004], [30, 10.004], [40, 30], [30, 10.080], [0, 10.004]]],
+    };
+
+    // Rounding to two digits puts the closing edge outside the seam threshold.
+    const rounded = projectGeometryToPathData(geometry, identityProjection, { coordinatePrecision: 2 });
+    expect(rounded?.pathData).toBe(geoPath(identityProjection).digits(2)(geometry));
+    expect(rounded?.pathData).not.toBe(rounded?.strokePathData);
+
+    // At D3's default three digits, the closure is the second suspect edge.
+    for (const options of [{}, { coordinatePrecision: 3 }]) {
+      const projected = projectGeometryToPathData(geometry, identityProjection, options);
+      expect(projected?.pathData).toBe(projected?.strokePathData);
+    }
+  });
+
+  it("does not connect separate rings when checking fill artifacts", () => {
+    const geometry: Geometry = {
+      type: "MultiPolygon",
+      coordinates: [0, 100, 200].map((x) => [
+        [[x, 10], [x + 10, 10], [x + 10, 20], [x, 20], [x, 10]],
+      ]),
+    };
+    const projected = projectGeometryToPathData(geometry, identityProjection);
+    expect(projected?.pathData).toBe(geoPath(identityProjection)(geometry));
+    expect(projected?.pathData).not.toBe(projected?.strokePathData);
+  });
+
   it("projects detailed border linework without changing its paths or bounds", () => {
     const data = mapDataFixture as MapData;
     const projection = makeMapProjection(data);

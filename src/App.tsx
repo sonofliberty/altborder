@@ -70,7 +70,6 @@ import type { FittedCountryLabel } from "./labelLayout";
 import { countryLabelMaxScreenFontSize, countryLabelMinScreenFontSize } from "./labelConstants";
 import {
   filterLabels,
-  getCountryLabelMinScreenFontSize,
   getCountryLabelScale,
   getLabelBox,
 } from "./mapLabelDisplay";
@@ -1237,8 +1236,9 @@ export default function App() {
 
   const countryLabels = useMemo(() => {
     const displayScale = settledZoom.k;
-    const minScreenFontSize = getCountryLabelMinScreenFontSize(countryLabelMinScreenFontSize, displayScale);
-    const rawLabels = countryLabelLayouts.filter((label) => label.fontSize * displayScale >= minScreenFontSize);
+    const rawLabels = countryLabelLayouts.filter((label) =>
+      label.fontSize * displayScale * mapViewScale >= countryLabelMinScreenFontSize,
+    );
 
     return filterLabels(rawLabels, settledZoom, {
       maxLabels: displayScale < 1.8 ? 44 : displayScale < 4 ? 120 : 240,
@@ -3300,7 +3300,7 @@ export default function App() {
                   </g>
                 ))}
               </g>
-              <MapThemeCoasts theme={mapTheme.id} coastlinePath={boundaryPaths?.coastlinePath ?? ""} />
+              <MapThemeCoasts theme={mapTheme.id} coastlinePath={boundaryPaths?.coastlinePath ?? ""} screenScale={cullingZoom.k * mapViewScale} />
               <g aria-hidden="true">
                 {countryUnderlayElements}
               </g>

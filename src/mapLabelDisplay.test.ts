@@ -1,17 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   filterLabels,
-  getCountryLabelMinScreenFontSize,
   getLabelBox,
 } from "./mapLabelDisplay";
-
-describe("country label display thresholds", () => {
-  it("lowers the readable-size threshold as the map zooms in", () => {
-    expect(getCountryLabelMinScreenFontSize(7, 1)).toBe(7);
-    expect(getCountryLabelMinScreenFontSize(7, 4)).toBe(3.8);
-    expect(getCountryLabelMinScreenFontSize(7, 30)).toBe(3.8);
-  });
-});
 
 describe("filterLabels", () => {
   it("keeps labels visible in the space around a portrait SVG viewBox", () => {
@@ -114,6 +105,27 @@ describe("filterLabels", () => {
     });
 
     expect(filtered.map((label) => label.id)).toEqual(["visible"]);
+  });
+
+  it("keeps complete names within every map edge after zoom and pan", () => {
+    const labels = [
+      { id: "left", x: 21, y: 30, priority: 100 },
+      { id: "right", x: 69, y: 30, priority: 100 },
+      { id: "top", x: 45, y: 11, priority: 100 },
+      { id: "bottom", x: 45, y: 49, priority: 100 },
+      { id: "visible", x: 45, y: 30, priority: 1 },
+    ];
+    const options = {
+      maxLabels: 1,
+      minGap: 2,
+      viewportBounds: { minX: 0, minY: 0, maxX: 100, maxY: 80 },
+      getBoxSize: () => ({ width: 30, height: 14 }),
+    };
+    const zoom = { x: -40, y: -20, k: 2 };
+    expect(filterLabels(labels, zoom, options).map((label) => label.id)).toEqual(["visible"]);
+
+    // Panning the same left-hand label into view makes its full name available.
+    expect(filterLabels([labels[0]], { ...zoom, x: 0 }, options).map((label) => label.id)).toEqual(["left"]);
   });
 
   it("returns deterministic label ids for identical inputs", () => {

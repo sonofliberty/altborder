@@ -93,4 +93,9 @@
     outline: 2px solid Highlight;
     outline-offset: -3px;
   }
+
+  .map-theme-option input:focus-visible + span {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
 }

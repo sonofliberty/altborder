@@ -84,6 +84,15 @@ export function projectGeometryToPathData(
   // The fill check needs D3's clipped bounds. Collect them while D3 writes
   // the path instead of streaming and resampling the same polygon twice.
   const d3Bounds: [[number, number], [number, number]] = [[Infinity, Infinity], [-Infinity, -Infinity]];
+  // Match D3's path rounding so the seam check sees the coordinates that
+  // will actually be drawn, without parsing the completed SVG string.
+  const digits = Math.floor(options.coordinatePrecision ?? 3);
+  const roundFactor = digits > 15 ? 0 : 10 ** digits;
+  let fillArtifactCount = 0;
+  let inPolygon = false;
+  let inLine = false;
+  let firstPoint: [number, number] | null = null;
+  let previousPoint: [number, number] | null = null;
   const fillProjection = options.preferD3Fill ? projection : {
     stream: (sink: GeoStream) => projection.stream({
       point: (x, y) => {
@@ -91,12 +100,29 @@ export function projectGeometryToPathData(
         if (y < d3Bounds[0][1]) d3Bounds[0][1] = y;
         if (x > d3Bounds[1][0]) d3Bounds[1][0] = x;
         if (y > d3Bounds[1][1]) d3Bounds[1][1] = y;
+        if (inLine && fillArtifactCount < 2) {
+          const point: [number, number] = roundFactor
+            ? [Math.round(x * roundFactor) / roundFactor, Math.round(y * roundFactor) / roundFactor]
+            : [x, y];
+          if (previousPoint && isLikelyProjectedFillArtifact(previousPoint, point)) fillArtifactCount += 1;
+          firstPoint ??= point;
+          previousPoint = point;
+        }
         sink.point(x, y);
       },
-      lineStart: () => sink.lineStart(),
-      lineEnd: () => sink.lineEnd(),
-      polygonStart: () => sink.polygonStart(),
-      polygonEnd: () => sink.polygonEnd(),
+      lineStart: () => {
+        inLine = true;
+        firstPoint = previousPoint = null;
+        sink.lineStart();
+      },
+      lineEnd: () => {
+        if (inPolygon && fillArtifactCount < 2 && previousPoint && firstPoint &&
+          isLikelyProjectedFillArtifact(previousPoint, firstPoint)) fillArtifactCount += 1;
+        inLine = false;
+        sink.lineEnd();
+      },
+      polygonStart: () => { inPolygon = true; sink.polygonStart(); },
+      polygonEnd: () => { inPolygon = false; sink.polygonEnd(); },
       sphere: () => sink.sphere?.(),
     }),
   };
@@ -109,7 +135,7 @@ export function projectGeometryToPathData(
   if (!d3PathData) return null;
   const pathData =
     !options.preferD3Fill &&
-    shouldUseManualFillPath(d3PathData, d3Bounds, projectedStroke.bounds)
+    shouldUseManualFillPath(fillArtifactCount, d3Bounds, projectedStroke.bounds)
       ? projectedStroke.pathData
       : d3PathData;
   if (!pathData) return null;
@@ -431,7 +457,7 @@ function crossesLikelyProjectedClosureArtifact(
 }
 
 function shouldUseManualFillPath(
-  d3PathData: string,
+  fillArtifactCount: number,
   d3Bounds: [[number, number], [number, number]],
   coordinateBounds: ProjectedBounds,
 ): boolean {
@@ -444,33 +470,8 @@ function shouldUseManualFillPath(
   const coordinateArea = boundsArea(coordinateBounds);
   return (
     (coordinateArea > 0 && d3Area / coordinateArea > 12) ||
-    countLikelyProjectedFillArtifacts(d3PathData) > 1
+    fillArtifactCount > 1
   );
-}
-
-function countLikelyProjectedFillArtifacts(pathData: string): number {
-  let count = 0;
-  let subpathStart: [number, number] | null = null;
-  let previous: [number, number] | null = null;
-
-  for (const match of pathData.matchAll(/([MLZ])(?:([-]?\d+(?:\.\d+)?),([-]?\d+(?:\.\d+)?))?/g)) {
-    const command = match[1];
-    if (command === "M" || command === "L") {
-      const point: [number, number] = [Number(match[2]), Number(match[3])];
-      if (command === "M") subpathStart = point;
-      if (command === "L" && previous && isLikelyProjectedFillArtifact(previous, point)) {
-        count += 1;
-      }
-      previous = point;
-      continue;
-    }
-
-    if (command === "Z" && previous && subpathStart && isLikelyProjectedFillArtifact(previous, subpathStart)) {
-      count += 1;
-    }
-  }
-
-  return count;
 }
 
 function isLikelyProjectedFillArtifact(a: [number, number], b: [number, number]): boolean {

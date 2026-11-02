@@ -25,6 +25,7 @@ export function MapThemeSelector({ theme, onChange }: MapThemeSelectorProps) {
               type="radio"
               name={name}
               value={option.id}
+              aria-description={option.title}
               checked={theme === option.id}
               onChange={() => onChange(option.id)}
             />

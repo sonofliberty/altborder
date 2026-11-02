@@ -336,7 +336,7 @@ The six `map-country-*` colors remain the canonical base-state palette in `src/m
 
 **EU4 map font:** Self-hosted Cinzel Medium, registered as Cinzel Map, with a serif fallback. Country names use uppercase letters, weight (500), and spacing (0.075em). Their pale outline is (0.025em).
 
-Country label size and position depend on the available country area. The fitting code uses map-space sizes from (0.5) to (24), then applies the current screen-size limit. Keep this geometry fitting and its text-length adjustment. Do not replace it with one fixed label size. Theme CSS supplies the effective weight and letter spacing.
+Country label size and position depend on the available country area. The fitting code uses map-space sizes from (0.5) to (24), then applies the current screen-size limit. Show a name only when its fitted size reaches (7px) on screen, including both camera zoom and canvas scale. Smaller names appear as the user zooms in. Keep this geometry fitting and its text-length adjustment. Do not replace it with one fixed label size. Theme CSS supplies the effective weight and letter spacing.
 
 **Ocean names:** Use the current theme font at (9px), in normal style. HOI4 uses spacing (0.16em) and an outline (0.13em). EU4 uses spacing (0.19em) and an outline (0.065em). Keep full fill opacity. Ocean names are hidden on narrow screens.
 
@@ -388,13 +388,13 @@ Toolbar copy names the result of each action. Use Scenario name for the title fi
 
 **The Visible Action Rule.** Keep Transfer and ready Divide actions outside the scrollable tool body. Preserve country context and mode access when the phone sheet is closed.
 
-Country names fit within their country geometry. The label layout checks several positions and small rotations. It does not reserve space for a flag. Map geometry and editor control placement remain as implemented.
+Country names fit within their country geometry. The label layout checks several positions and small rotations. It does not reserve space for a flag. After the camera settles, omit country and region names that would cross a map edge. Show them again when their full label fits in the view. Map geometry and editor control placement remain as implemented.
 
 ## Elevation & Depth
 
 Projected raster layers add geographic texture. The ocean raster sits below country fills, at opacity (0.6) for HOI4 and (0.17) for EU4. Theme land rasters sit above country fills and are clipped to the current land paths. HOI4 carries strong shaded relief; EU4 carries subtle relief. Raster alpha is part of the prepared assets. Political colors are not baked into the textures.
 
-EU4 adds three pale coastal shelf strokes below the country fills. Their outer, middle, and inner widths are (18px), (10px), and (4px), with opacity (0.08), (0.12), and (0.18). The graticule keeps width (0.6px), with opacity (0.035) for HOI4 and (0.07) for EU4. Country outlines and selection feedback stay above the land texture. Transfer color sweeps sit below the terrain so land detail remains visible throughout the change.
+EU4 adds three pale coastal shelf strokes below the country fills. Their maximum outer, middle, and inner widths are (18px), (10px), and (4px), with opacity (0.08), (0.12), and (0.18). Multiply these widths by the camera zoom times the canvas scale, divided by (2.4), bounded from (0.15) to (1). This keeps small islands clear in world views and retains the full shelf width in regional views. The graticule keeps width (0.6px), with opacity (0.035) for HOI4 and (0.07) for EU4. Country outlines and selection feedback stay above the land texture. Transfer color sweeps sit below the terrain so land detail remains visible throughout the change.
 
 The editor uses a soft shadow below the floating country panel and an upward shadow above the phone sheet. Search has a small drop shadow. The header, map guidance, zoom controls, and dialogs retain their existing depth. The sidecar records the exact shadow values. Existing short country and mode transitions remain; reduced-motion rules suppress them and HUD button transitions. Theme changes add no decorative animation.
 
@@ -443,9 +443,9 @@ Use an alpha mask bounded by the prepared viewport for land textures. Paint each
 
 ### Map theme control
 
-A fieldset named Map theme contains native radio inputs for HOI4 and EU4. Keep one radio group, its visible label, full theme-name tooltips, and keyboard focus. The selected option uses editor gold and dark text; hover uses the brighter gold. Other options use editor text and gain a muted surface with a gold border on hover.
+A fieldset named Map theme contains native radio inputs for HOI4 and EU4. Keep one radio group, its visible label, full theme-name tooltips and accessible descriptions, and keyboard focus. The selected option uses editor gold and dark text; hover uses the brighter gold. Other options use editor text and gain a muted surface with a gold border on hover.
 
-The fieldset has a thin editor border, corners (4px), and padding (3px 3px 3px 12px). Options have corners (3px), minimum width (50px), padding (0px 10px), and a minimum control height of (44px) at every viewport size. Focus uses an outline (3px) with offset (2px). Forced-colors mode marks the checked radio with a Highlight border and inset outline.
+The fieldset has a thin editor border, corners (4px), and padding (3px 3px 3px 12px). Options have corners (3px), minimum width (50px), padding (0px 10px), and a minimum control height of (44px) at every viewport size. Focus uses an outline (3px) with offset (2px). Forced-colors mode marks the checked radio with a Highlight border and inset outline. Keyboard focus replaces that inset outline with a distinct outer Highlight outline, keeping the selected border visible.
 
 Selecting a theme changes the map immediately. Editable scenarios record that choice in Undo history. A shared-map viewer can change the display without entering edit mode. Sharing includes the selected theme through the existing scenario format.
 

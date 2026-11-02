@@ -46,14 +46,6 @@ export function getLabelBox(
   };
 }
 
-const minCountryLabelScreenFontSize = 3.8;
-
-export function getCountryLabelMinScreenFontSize(baseMinFontSize: number, zoomScale: number): number {
-  if (!Number.isFinite(zoomScale) || zoomScale <= 1) return baseMinFontSize;
-  const zoomProgress = Math.min(Math.max((zoomScale - 1) / 3, 0), 1);
-  return baseMinFontSize - (baseMinFontSize - minCountryLabelScreenFontSize) * zoomProgress;
-}
-
 export function filterLabels<T extends ScreenLabelCandidate>(
   labels: T[],
   zoom: LabelZoomState,
@@ -81,7 +73,9 @@ export function filterLabels<T extends ScreenLabelCandidate>(
     if (accepted.length >= options.maxLabels) break;
     const box = getLabelBox(label, zoom, options.getBoxSize(label), options.minGap);
 
-    if (viewport && (box.right < viewport.minX || box.left > viewport.maxX || box.bottom < viewport.minY || box.top > viewport.maxY)) {
+    // A partial name at the map edge is hard to identify. Reject it before
+    // collision checks so it cannot displace another, fully visible label.
+    if (viewport && (box.left < viewport.minX || box.right > viewport.maxX || box.top < viewport.minY || box.bottom > viewport.maxY)) {
       continue;
     }
 
