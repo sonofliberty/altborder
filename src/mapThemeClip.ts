@@ -16,36 +16,27 @@ function parsePolygonPath(pathData: string): readonly Ring[] | null {
   // future unsupported path rather than silently change its fill geometry.
   if (/[^MLZ0-9eE+.,\-\s]/.test(pathData)) return null;
   const rings: Ring[] = [];
-  let points: Point[] = [];
-  const commit = () => {
-    if (points.length >= 3) {
-      const bounds = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
-      for (const [x, y] of points) {
-        bounds.minX = Math.min(bounds.minX, x);
-        bounds.minY = Math.min(bounds.minY, y);
-        bounds.maxX = Math.max(bounds.maxX, x);
-        bounds.maxY = Math.max(bounds.maxY, y);
-      }
-      rings.push({
-        points,
-        bounds,
-        pathData: points.map(([x, y], index) => `${index === 0 ? "M" : "L"}${x},${y}`).join("") + "Z",
-      });
+  // Reuse each ring's source text instead of serializing every coordinate.
+  // Cache vertices and bounds together so the first zoom needs no more parsing.
+  for (const match of pathData.matchAll(/M[^M]*/g)) {
+    const source = match[0].trimEnd();
+    const coordinates = source.match(/[-+]?(?:\d*\.?\d+)(?:e[-+]?\d+)?/gi) ?? [];
+    if (coordinates.length % 2 !== 0) return null;
+    if (coordinates.length < 6) continue;
+    const points: Point[] = [];
+    const bounds = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
+    for (let index = 0; index < coordinates.length; index += 2) {
+      const x = Number(coordinates[index]);
+      const y = Number(coordinates[index + 1]);
+      if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+      bounds.minX = Math.min(bounds.minX, x);
+      bounds.minY = Math.min(bounds.minY, y);
+      bounds.maxX = Math.max(bounds.maxX, x);
+      bounds.maxY = Math.max(bounds.maxY, y);
+      points.push([x, y]);
     }
-    points = [];
-  };
-  const tokens = pathData.match(/[MLZ]|[-+]?(?:\d*\.?\d+)(?:e[-+]?\d+)?/gi) ?? [];
-  for (let index = 0; index < tokens.length;) {
-    if (tokens[index] === "M") { commit(); index += 1; }
-    else if (tokens[index] === "L") index += 1;
-    else if (tokens[index] === "Z") { commit(); index += 1; continue; }
-    if (index + 1 >= tokens.length) return null;
-    const x = Number(tokens[index++]);
-    const y = Number(tokens[index++]);
-    if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
-    points.push([x, y]);
+    rings.push({ points, bounds, pathData: source.endsWith("Z") ? source : `${source}Z` });
   }
-  commit();
   return rings;
 }
 

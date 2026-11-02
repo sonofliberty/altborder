@@ -72,6 +72,32 @@ describe("viewport-bounded map masks", () => {
     expect(clipMapThemeCountryPaths([contained], viewport)[0]).toBe(contained);
   });
 
+  it("preserves contained path precision and formatting without rewriting the country", () => {
+    const country = { id: "inside", pathData: "M30.000,30.000L5e1,30.000L50.000,50.000L30.000,50.000Z" };
+    expect(clipMapThemeCountryPaths([country], viewport)[0]).toBe(country);
+    expect(clipMapThemeCountryPaths([country], { ...viewport, minX: 25 })[0]).toBe(country);
+  });
+
+  it("clips previously contained rings on zoom and restores their original paths on zoom out", () => {
+    const country = { id: "island", pathData: "M30.000,30.000L7e1,30.000L70.000,70.000L30.000,70.000ZM40,40L60,40L60,60L40,60Z" };
+    expect(clipMapThemeCountryPaths([country], viewport)[0]).toBe(country);
+
+    const zoomed = clipMapThemeCountryPaths([country], { minX: 45, minY: 20, maxX: 80, maxY: 80 })[0];
+    expect(contains(zoomed.pathData, 35, 35)).toBe(false);
+    expect(contains(zoomed.pathData, 50, 35)).toBe(true);
+    expect(contains(zoomed.pathData, 50, 50)).toBe(false);
+    expect(clipMapThemeCountryPaths([country], viewport)[0]).toBe(country);
+  });
+
+  it("closes adjacent implicit rings before a viewport cuts across them", () => {
+    const path = "M30,30L50,30L50,50L30,50 M60,30L70,30L70,50L60,50";
+    const result = clipMapThemePolygonPath(path, { minX: 40, minY: 20, maxX: 65, maxY: 80 });
+    expect(contains(result, 45, 40)).toBe(true);
+    expect(contains(result, 55, 40)).toBe(false);
+    expect(contains(result, 62, 40)).toBe(true);
+    expect(contains(result, 68, 40)).toBe(false);
+  });
+
   it("reuses a clipped fill in its terrain mask, then clips it for a smaller viewport", () => {
     const country = { id: "land", pathData: "M0,0L100,0L100,100L0,100Z" };
     const bounds = { ...viewport };
