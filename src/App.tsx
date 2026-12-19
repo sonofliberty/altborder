@@ -94,15 +94,16 @@ import {
   isValidTransferTarget,
   orderTransferTargetEntities,
 } from "./transferContext";
-import { batchBoundaryPaths, batchBoundaryTransitionPaths, type ProjectedBoundaryEdge } from "./boundaryEdges";
+import { batchBoundaryPaths, batchBoundaryTransitionPaths, createBoundaryProjector, type ProjectedBoundaryEdge } from "./boundaryEdges";
 import { buildSelectedRegionAdjacency } from "./regionAdjacency";
 import { CountrySearchSelect, EditorSidePanel } from "./EditorSidePanel";
-import { mapInBatches, yieldToMainThread } from "./mapWork";
+import { yieldToMainThread } from "./mapWork";
 import { useHistoryShortcuts } from "./useHistoryShortcuts";
 import { decodePackedMapDataInBatches } from "./mapDataPacking";
 import { prepareMapRendering, type PreparedMapRendering } from "./mapPreparation";
 import {
   geometryToSvgPath,
+  projectGeometryFillToPathData,
   projectGeometryToPathData,
   projectGeometryStrokeToPathData,
   projectedGeometryBounds,
@@ -136,7 +137,6 @@ const svgPathCoordinatePrecision = 2;
 const simplifiedCountryLayerMaxZoom = 1.35;
 const wheelZoomMaxDelta = 80;
 const wheelZoomSensitivity = 0.001;
-const regionLabelScreenFontSize = 11;
 const oceanLabels = [
   { name: "Pacific Ocean", coordinates: [-132, 0] as [number, number] },
   { name: "North Atlantic", coordinates: [-38, 23] as [number, number] },
@@ -183,12 +183,25 @@ type CountryUnderlay = {
   geometry: Geometry;
   pathData: string;
   bounds: ProjectedBounds;
+  fillBounds?: ProjectedBounds;
   sealInternalSeams: boolean;
 };
 
 type ProjectedBoundaryEdgeWithBounds = ProjectedBoundaryEdge & {
   bounds: ProjectedBounds;
 };
+
+function useMediaQuery(query: string) {
+  const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
+  useEffect(() => {
+    const media = window.matchMedia(query);
+    const update = () => setMatches(media.matches);
+    media.addEventListener("change", update);
+    update();
+    return () => media.removeEventListener("change", update);
+  }, [query]);
+  return matches;
+}
 
 const compactLayoutQuery = "(max-width: 767px) and (min-height: 501px), (max-width: 539px)";
 
@@ -202,7 +215,7 @@ export default function App() {
   const [targetEntityId, setTargetEntityId] = useState<string>("");
   const [selectedRegions, setSelectedRegions] = useState<Set<string>>(new Set());
   const [mergeSelection, setMergeSelection] = useState<Set<string>>(new Set());
-  const [mergeName, setMergeName] = useState("");
+  const [customMergeName, setCustomMergeName] = useState<string>();
   const [newCountryName, setNewCountryName] = useState("");
   const [newCountryColor, setNewCountryColor] = useState(customCountryAccentColor);
   const [brushEnabled, setBrushEnabled] = useState(false);
@@ -221,7 +234,8 @@ export default function App() {
   const [isPresenting, setIsPresenting] = useState(false);
   const [mobilePanelExpanded, setMobilePanelExpanded] = useState(false);
   const [keyboardVisible, setKeyboardVisible] = useState(false);
-  const [compactLayout, setCompactLayout] = useState(() => window.matchMedia(compactLayoutQuery).matches);
+  const compactLayout = useMediaQuery(compactLayoutQuery);
+  const headerSearch = useMediaQuery("(min-width: 1101px)");
   const [mapNavigationEnabled, setMapNavigationEnabled] = useState(false);
   const [share, setShare] = useState<ShareState | null>(null);
   const [copyFeedback, setCopyFeedback] = useState<{ kind: "success" | "error"; message: string } | null>(null);
@@ -258,9 +272,11 @@ export default function App() {
   const mapSvgRef = useRef<SVGSVGElement | null>(null);
   const mapSurfaceRef = useRef<HTMLDivElement | null>(null);
   const mapCameraRef = useRef<HTMLDivElement | null>(null);
+  const selectionClipId = useId();
   const mapViewportClipId = `map-viewport-${useId()}`;
   const countryLabelsRef = useRef<SVGGElement | null>(null);
   const oceanLabelRefs = useRef<(SVGTextElement | null)[]>([]);
+  const wasPresenting = useRef(false);
   const presentationToggleRef = useRef<HTMLButtonElement | null>(null);
   const actionsMenuRef = useRef<HTMLDetailsElement | null>(null);
   const scenarioTitleRef = useRef<HTMLInputElement | null>(null);
@@ -339,13 +355,6 @@ export default function App() {
     baseRegionBoundsCacheRef.current.clear();
     baseProjectedRegionDetailStrokeCacheRef.current.clear();
     countryUnderlayCacheRef.current.clear();
-  }, []);
-
-  useEffect(() => {
-    const query = window.matchMedia(compactLayoutQuery);
-    const update = () => setCompactLayout(query.matches);
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
   }, []);
 
   useEffect(() => {
@@ -466,13 +475,20 @@ export default function App() {
     shareUrlRef.current?.focus();
   }, [isPresenting, share]);
 
+  useLayoutEffect(() => {
+    if (wasPresenting.current === isPresenting) return;
+    wasPresenting.current = isPresenting;
+    const toggle = presentationToggleRef.current;
+    if (toggle?.getClientRects().length) toggle.focus();
+    else actionsMenuRef.current?.querySelector("summary")?.focus();
+  }, [isPresenting]);
+
   useEffect(() => {
     if (!isPresenting) return;
     const handlePresentationKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented) return;
       event.preventDefault();
       setIsPresenting(false);
-      presentationToggleRef.current?.focus();
     };
     window.addEventListener("keydown", handlePresentationKeyDown);
     return () => window.removeEventListener("keydown", handlePresentationKeyDown);
@@ -556,6 +572,7 @@ export default function App() {
   }, []);
 
   const snapshot = history?.present ?? null;
+  const mergeName = customMergeName ?? (snapshot ? makeDefaultMergeName(snapshot, mergeSelection) : "");
   const regionOwners = snapshot?.regionOwners;
   const mapTheme = getMapTheme(snapshot?.mapTheme);
   const detailedMapRaster = mapViewMeasured && mapViewScale * settledZoom.k * window.devicePixelRatio * viewportWidth > mapThemeRaster.overviewWidth;
@@ -771,28 +788,27 @@ export default function App() {
     return bounds;
   }, [customProjectedRegionById, projection, regionById, renderRegionGeometryById]);
 
+  const projectBoundaries = useMemo(() => {
+    const options = getProjectedPathOptions();
+    return createBoundaryProjector(data?.boundaryEdges ?? [], (edge) => {
+      const projected = projectGeometryStrokeToPathData(edge.geometry, projection, options);
+      return projected ? {
+        id: edge.id,
+        regionIds: edge.regionIds,
+        pathData: projected.strokePathData,
+        bounds: projected.bounds,
+      } : null;
+    });
+  }, [data?.boundaryEdges, projection]);
+
   useEffect(() => {
+    if (!data) return;
     let cancelled = false;
-    void mapInBatches(
-      [...(data?.boundaryEdges ?? []), ...customBoundaryEdges],
-      (edge): ProjectedBoundaryEdgeWithBounds | null => {
-        const projected = projectGeometryToPathData(edge.geometry, projection, getProjectedPathOptions());
-        return projected ? {
-          id: edge.id,
-          regionIds: edge.regionIds,
-          pathData: projected.strokePathData,
-          bounds: projected.bounds,
-        } : null;
-      },
-      () => cancelled,
-    ).then((edges) => {
-      if (!cancelled && edges) setProjectedBoundaries({
-        edges: edges.filter((edge): edge is ProjectedBoundaryEdgeWithBounds => edge !== null),
-        regionOwners: customBoundaries.regionOwners,
-      });
+    void projectBoundaries(customBoundaryEdges, () => cancelled).then((edges) => {
+      if (!cancelled && edges) setProjectedBoundaries({ edges, regionOwners: customBoundaries.regionOwners });
     });
     return () => { cancelled = true; };
-  }, [customBoundaryEdges, customBoundaries.regionOwners, data?.boundaryEdges, projection]);
+  }, [customBoundaryEdges, customBoundaries.regionOwners, data, projectBoundaries]);
 
   const logicalViewportBounds = useMemo(() => svgViewportBounds(mapViewportSize.width, mapViewportSize.height), [mapViewportSize]);
 
@@ -983,7 +999,7 @@ export default function App() {
           if (!baseEntityById.has(entityId)) {
             const union = await geometryClient.unionOwned(renderGeometries, controller.signal);
             if (cancelled) return;
-            const projected = union ? projectGeometryToPathData(union, projection, getProjectedPathOptions(false, true)) : null;
+            const projected = union ? projectGeometryFillToPathData(union, projection, getProjectedPathOptions(false, true)) : null;
             if (union && projected) {
               const underlay = {
                 id: entityId,
@@ -1036,30 +1052,24 @@ export default function App() {
             ? removeSmallPolygonalGeometryComponents(geometry, sliverComponentMinAreaRatio)
             : geometry;
           const renderGeometry = displayGeometry;
-          const projected = projectGeometryToPathData(
+          const projected = projectGeometryFillToPathData(
             renderGeometry,
             projection,
             getProjectedPathOptions(false, entityId === "RUS"),
           );
           if (!projected) continue;
           const composedFill = hasOwnershipChanges && composedFillSensitiveEntityIds.has(entityId)
-            ? combineProjectedPathData(
-                (renderGeometriesByEntityId.get(entityId) ?? [])
-                  .map((regionGeometry) =>
-                    projectGeometryToPathData(
-                      regionGeometry,
-                      projection,
-                      getProjectedPathOptions(false, true),
-                    ),
-                  ),
-              )
+            ? renderGeometries
+                .map((region) => geometryToSvgPath(region, projection, getProjectedPathOptions(false, true)))
+                .join("")
             : null;
 
           const underlay = {
             id: entityId,
             geometry: renderGeometry,
-            pathData: composedFill?.pathData ?? projected.pathData,
+            pathData: composedFill || projected.pathData,
             bounds: projected.bounds,
+            fillBounds: composedFill ? undefined : projected.fillBounds,
             sealInternalSeams: Boolean(composedFill),
           };
           countryUnderlayCacheRef.current.set(cacheKey, underlay);
@@ -1249,6 +1259,8 @@ export default function App() {
     });
   }, [countryLabelLayouts, logicalViewportBounds, mapViewScale, settledZoom]);
 
+  const focusTransferLabels = mapTheme.id === "hoi4" && selectedRegions.size > 0;
+  const regionLabelScreenFontSize = focusTransferLabels ? 14 : 11;
   const regionLabels = useMemo<SimpleMapLabel[]>(() => {
     if (!regionOwners) return [];
     if (!activeModeUsesRegions) return [];
@@ -1258,12 +1270,13 @@ export default function App() {
     const selectedOwnerIds = new Set(
       [...selectedRegions].map((regionId) => regionOwners[regionId]).filter(Boolean),
     );
-    const shouldShowAllVisible = zoom.k >= 5.5;
+    const shouldShowAllVisible = zoom.k >= 5.5 && (mapTheme.id !== "hoi4" || !selectedEntityId);
 
     const rawLabels: SimpleMapLabel[] = [];
     for (const region of visibleRegions) {
       const ownerId = regionOwners[region.id];
       if (!ownerId) continue;
+      if (focusTransferLabels && !selectedRegions.has(region.id)) continue;
       if (
         !selectedRegions.has(region.id) &&
         ownerId !== selectedEntityId &&
@@ -1296,6 +1309,9 @@ export default function App() {
     });
   }, [
     activeModeUsesRegions,
+    focusTransferLabels,
+    mapTheme.id,
+    regionLabelScreenFontSize,
     countryLabels,
     getRegionBounds,
     logicalViewportBounds,
@@ -1599,12 +1615,11 @@ export default function App() {
       setTargetEntityId("");
     }
 
-    setMergeSelection((current) => {
-      const next = new Set([...current].filter((entityId) => activeEntityIdSet.has(entityId)));
-      if (sameStringSet([...current], [...next])) return current;
-      setMergeName(makeDefaultMergeName(snapshot, next));
-      return next;
-    });
+    const remaining = [...mergeSelection].filter((id) => activeEntityIdSet.has(id));
+    if (remaining.length !== mergeSelection.size) {
+      if (remaining.length) setMergeSelection(new Set(remaining));
+      else clearMergeSelection();
+    }
 
     if (mode === "transfer") {
       setSelectedRegions((current) => {
@@ -1617,7 +1632,7 @@ export default function App() {
         return sameStringSet([...current], [...next]) ? current : next;
       });
     }
-  }, [activeEntityIdSet, mode, selectedEntityId, snapshot, targetEntityId]);
+  }, [activeEntityIdSet, mergeSelection, mode, selectedEntityId, snapshot, targetEntityId]);
 
   useEffect(() => {
     if (!inspectFocusedRegionId || !snapshot) return;
@@ -1720,7 +1735,7 @@ export default function App() {
     finishMetadataEdit();
     setMapChange(null);
     setIsBrushDown(false);
-    setIsDrawingDivideLine(false);
+    if (divideDrawRef.current) setIsDrawingDivideLine(false);
     divideDrawRef.current = null;
     keyboardCutFinishRef.current = false;
     panRef.current = null;
@@ -1777,7 +1792,7 @@ export default function App() {
     });
     setSelectedRegions(new Set());
     setTransferFocusedRegionId("");
-    setMergeSelection(new Set());
+    clearMergeSelection();
     setTargetEntityId("");
   }
 
@@ -1789,7 +1804,7 @@ export default function App() {
     setMode(nextMode);
     setSelectedRegions(new Set());
     setTransferFocusedRegionId("");
-    setMergeSelection(new Set());
+    clearMergeSelection();
     setIsBrushDown(false);
     setBrushEnabled(false);
     setShare(null);
@@ -1802,9 +1817,8 @@ export default function App() {
     setTargetEntityId("");
     setSelectedRegions(new Set());
     setTransferFocusedRegionId("");
-    setMergeSelection(new Set());
+    clearMergeSelection();
     setIsBrushDown(false);
-    setMergeName("");
     clearDivideDraft();
   }
 
@@ -1855,13 +1869,18 @@ export default function App() {
   }
 
   function changeSelectedEntity(entityId: string) {
+    if (entityId && entityId === selectedEntityId) {
+      setMobilePanelExpanded(true);
+      zoomToEntity(entityId);
+      return;
+    }
     finishMetadataEdit();
     setSelectedEntityId(entityId);
     setInspectFocusedRegionId("");
     setSelectedRegions(new Set());
     setTransferFocusedRegionId("");
     setTargetEntityId("");
-    setMergeSelection(new Set());
+    if (mode !== "merge") clearMergeSelection();
     clearDivideDraft();
     if (entityId) {
       setMobilePanelExpanded(true);
@@ -2047,17 +2066,7 @@ export default function App() {
     }
 
     if (mode === "merge") {
-      setMergeSelection((current) => {
-        const next = new Set(current);
-        if (next.has(ownerId)) {
-          next.delete(ownerId);
-        } else {
-          next.add(ownerId);
-        }
-        setMergeName(makeDefaultMergeName(snapshot, next));
-        return next;
-      });
-      setSelectedEntityId(ownerId);
+      toggleMergeCountry(ownerId);
       return;
     }
 
@@ -2085,17 +2094,7 @@ export default function App() {
     }
 
     if (mode === "merge") {
-      setMergeSelection((current) => {
-        const next = new Set(current);
-        if (next.has(entityId)) {
-          next.delete(entityId);
-        } else {
-          next.add(entityId);
-        }
-        setMergeName(makeDefaultMergeName(snapshot, next));
-        return next;
-      });
-      setSelectedEntityId(entityId);
+      toggleMergeCountry(entityId);
       return;
     }
 
@@ -2160,6 +2159,7 @@ export default function App() {
   }
 
   function handleMapKeyDown(event: React.KeyboardEvent<SVGSVGElement>) {
+    if (isPresenting || event.ctrlKey || event.metaKey || event.altKey) return;
     if (!keyboardCutActive && mode === "divide" && event.key === "Escape") {
       event.preventDefault();
       clearDivideDraft();
@@ -2257,14 +2257,17 @@ export default function App() {
     }
   }
 
+  function toggleMergeCountry(entityId: string) {
+    if (mergeSelection.has(entityId)) removeMergeCountry(entityId);
+    else setMergeSelection(new Set(mergeSelection).add(entityId));
+    setSelectedEntityId(entityId);
+  }
+
   function removeMergeCountry(entityId: string) {
-    if (!snapshot) return;
-    setMergeSelection((current) => {
-      const next = new Set(current);
-      next.delete(entityId);
-      setMergeName(makeDefaultMergeName(snapshot, next));
-      return next;
-    });
+    const next = new Set(mergeSelection);
+    next.delete(entityId);
+    if (next.size) setMergeSelection(next);
+    else clearMergeSelection();
   }
 
   function addMergeCountry(entityId: string) {
@@ -2273,18 +2276,13 @@ export default function App() {
     const geometries = [...selection].flatMap((id) => renderGeometriesByEntityId.get(id) ?? []);
     const bounds = projectedGeometriesBounds(geometries, projection);
     if (bounds) animateZoomTo(zoomToBounds(bounds, 44));
-    setMergeSelection((current) => {
-      if (current.has(entityId)) return current;
-      const next = new Set(current).add(entityId);
-      setMergeName(makeDefaultMergeName(snapshot, next));
-      return next;
-    });
+    setMergeSelection(selection);
     setSelectedEntityId(entityId);
   }
 
   function clearMergeSelection() {
     setMergeSelection(new Set());
-    setMergeName("");
+    setCustomMergeName(undefined);
   }
 
   function toggleRegion(regionId: string) {
@@ -2426,8 +2424,7 @@ export default function App() {
     }, { preserveGeometryCaches: true });
 
     setSelectedEntityId(newEntityId);
-    setMergeSelection(new Set());
-    setMergeName("");
+    clearMergeSelection();
     setTransferConfirmation({ id: Date.now(), message: `Merged ${members.length} countries as ${name}` });
   }
 
@@ -2996,12 +2993,17 @@ export default function App() {
   ]);
   const boundaryPaths = boundaryRenderPaths?.stable;
 
+  const selectedLandPath = useMemo(() => {
+    if (!selectedEntityId) return null;
+    const underlay = countryUnderlayById.get(selectedEntityId);
+    if (!underlay) return null;
+    return shouldCullMapPaths
+      ? clipMapThemePolygonPath(underlay.pathData, renderViewportBounds)
+      : underlay.pathData;
+  }, [countryUnderlayById, selectedEntityId, renderViewportBounds, shouldCullMapPaths]);
+
   const boundaryElements = boundaryPaths ? (
-    <g
-      className="boundary-lines"
-      style={{ color: selectedEntity?.color ?? customCountryAccentColor }}
-      aria-hidden="true"
-    >
+    <g className="boundary-lines" aria-hidden="true">
       {boundaryPaths.coastlinePath ? (
         <path className="coastline-line" d={boundaryPaths.coastlinePath} fill="none" />
       ) : null}
@@ -3029,16 +3031,21 @@ export default function App() {
       ) : null}
       {boundaryPaths.selectedCountryPath ? (
         <g key={selectedEntityId} className="selected-country-boundary-highlight">
-          <path
-            className="selected-country-aura selected-country-aura-outer"
-            d={boundaryPaths.selectedCountryPath}
-            fill="none"
-          />
-          <path
-            className="selected-country-aura selected-country-aura-inner"
-            d={boundaryPaths.selectedCountryPath}
-            fill="none"
-          />
+          {selectedLandPath ? (
+            <>
+              <clipPath id={selectionClipId}>
+                <path d={selectedLandPath} clipRule="evenodd" />
+              </clipPath>
+              <g clipPath={`url(#${selectionClipId})`}>
+                <path
+                  className="selected-country-glow"
+                  d={boundaryPaths.selectedCountryPath}
+                  style={{ filter: `blur(${9 / (cullingZoom.k * mapViewScale)}px)` }}
+                />
+              </g>
+            </>
+          ) : null}
+          <path className="selected-country-keyline" d={boundaryPaths.selectedCountryPath} />
           <path className="selected-country-outline" d={boundaryPaths.selectedCountryPath} fill="none" />
         </g>
       ) : null}
@@ -3069,33 +3076,6 @@ export default function App() {
       ));
   }, [customProjectedRegionById, getRegionPath, getRegionStrokePath, selectedRegions, renderViewportBounds, shouldCullMapPaths, useDetailedRegionBorderStrokes, visibleRegions]);
 
-  const selectedCountryOverlayElement = useMemo(() => {
-    if (!selectedEntityId) return null;
-    const underlay = countryUnderlayById.get(selectedEntityId);
-    if (!underlay) return null;
-    const pathData = shouldCullMapPaths
-      ? clipMapThemePolygonPath(underlay.pathData, renderViewportBounds)
-      : underlay.pathData;
-    if (!pathData) return null;
-
-    return (
-      <g
-        key={selectedEntityId}
-        className="selected-country-overlay"
-        data-entity-id={selectedEntityId}
-        style={{ color: selectedEntity?.color ?? customCountryAccentColor }}
-        aria-hidden="true"
-      >
-        <path
-          className="selected-country-tint"
-          d={pathData}
-          fillRule="evenodd"
-          aria-hidden="true"
-        />
-      </g>
-    );
-  }, [countryUnderlayById, selectedEntity?.color, selectedEntityId, renderViewportBounds, shouldCullMapPaths]);
-
   if (loadError && !data) {
     return (
       <main className="app-shell centered">
@@ -3120,6 +3100,12 @@ export default function App() {
     );
   }
 
+  const countrySearch = !isPresenting && (
+    <div className="map-country-search">
+      <CountrySearchSelect label="Find a country" value={selectedEntityId} options={entityOptions} onChange={changeSelectedEntity} placeholder="Find a country" />
+    </div>
+  );
+  const keyboardCutVisible = keyboardCutActive && !isPresenting;
   return (
     <main className={`app-shell${isPresenting ? " is-presenting" : ""}${mobilePanelExpanded ? " editor-expanded" : " editor-collapsed"}${keyboardVisible ? " keyboard-open" : ""}`}>
       <header className={`topbar${readOnly ? " topbar-viewer" : ""}`}>
@@ -3148,6 +3134,7 @@ export default function App() {
             )}
           </div>
         </div>
+        {headerSearch && countrySearch}
         <div className="topbar-actions">
           <button
             ref={presentationToggleRef}
@@ -3222,11 +3209,7 @@ export default function App() {
 
       <section className="workspace">
         <section className="map-stage" data-map-theme={mapTheme.id} aria-label={isPresenting ? "World map presentation" : "World map editor"}>
-          {!isPresenting ? (
-            <div className="map-country-search">
-              <CountrySearchSelect label="Find a country" value={selectedEntityId} options={entityOptions} onChange={changeSelectedEntity} placeholder="Find a country" />
-            </div>
-          ) : null}
+          {!headerSearch && countrySearch}
           {loadError && !isPresenting ? (
             <div className="inline-error" role="alert">
               <span>{loadError}</span>
@@ -3263,10 +3246,10 @@ export default function App() {
               brushEnabled && activeModeUsesRegions && !isPresenting ? "brush-map" : "",
               mode === "divide" && !readOnly && !isPresenting && !mapNavigationEnabled ? "divide-map" : "",
             ].join(" ")}
-            role={keyboardCutActive ? "application" : "img"}
-            aria-label={keyboardCutActive ? "Keyboard cut map" : isPresenting || readOnly ? "World map" : "Editable world map"}
-            aria-describedby={keyboardCutActive ? "keyboard-cut-help" : undefined}
-            tabIndex={keyboardCutActive || (mode === "divide" && !readOnly && !isPresenting) ? 0 : undefined}
+            role={keyboardCutVisible ? "application" : "img"}
+            aria-label={keyboardCutVisible ? "Keyboard cut map" : isPresenting || readOnly ? "World map" : "Editable world map"}
+            aria-describedby={keyboardCutVisible ? "keyboard-cut-help" : undefined}
+            tabIndex={keyboardCutVisible || (mode === "divide" && !readOnly && !isPresenting) ? 0 : undefined}
             onKeyDown={handleMapKeyDown}
           >
             <rect width={viewportWidth} height={viewportHeight} className="ocean" />
@@ -3317,7 +3300,6 @@ export default function App() {
                 />
               ) : null}
               <MapThemeLand theme={mapTheme.id} projection={projection} detail={detailedMapRaster} viewportBounds={renderViewportBounds} countryPaths={visibleCountryUnderlays} />
-              {!isPresenting && selectedCountryOverlayElement}
               {boundaryElements}
               {!isPresenting && mapChange && boundaryRenderPaths?.previous && boundaryRenderPaths.next ? (
                 <MapChangeBorders
@@ -3368,9 +3350,16 @@ export default function App() {
                 {countryLabels.map((label) => (
                   <g
                     key={label.id}
+                    data-selected={!isPresenting && label.id === selectedEntityId ? true : undefined}
                     transform={`translate(${label.x} ${label.y}) rotate(${label.angle})`}
                   >
-                    <g className="country-label-content" style={{ "--country-label-size": label.fontSize } as CSSProperties}>
+                    <g
+                      className="country-label-content"
+                      style={{
+                        "--country-label-size": label.fontSize,
+                        "--country-fill": entities?.[label.id]?.color,
+                      } as CSSProperties}
+                    >
                       <text
                         className="country-label"
                         x={0}
@@ -3421,7 +3410,7 @@ export default function App() {
               ) : null}
             </div>
           ) : null}
-          {mode === "transfer" && selectedEntity && !mapNavigationEnabled && !readOnly && !isPresenting ? (
+          {mode === "transfer" && selectedEntity && (!selectedRegions.size || brushEnabled) && !mapNavigationEnabled && !readOnly && !isPresenting ? (
             <div className="transfer-map-guide" role="status">
               <span>{brushEnabled ? "Drag across regions to select them." : "Select a region. Select it again to deselect it."}</span>
             </div>
@@ -3527,7 +3516,7 @@ export default function App() {
           onZoomToMergeEntity={zoomToEntity}
           onRemoveMergeEntity={removeMergeCountry}
           onClearMergeSelection={clearMergeSelection}
-          onChangeMergeName={setMergeName}
+          onChangeMergeName={setCustomMergeName}
           canMerge={mergeSelection.size >= 2}
           onMerge={mergeCountries}
           />
@@ -3567,23 +3556,28 @@ export default function App() {
             <div className="share-dialog-header">
               <div>
                 <h2 id="share-dialog-title">Share map</h2>
-                <p id="share-dialog-description">Shared links open in view-only mode. Choose Edit a copy to make changes.</p>
+                <p id="share-dialog-description">Anyone with the link can view the map and edit a copy.</p>
               </div>
               <button className="icon-button" aria-label="Close Share dialog" onClick={() => shareDialogRef.current?.close()}>
                 <X size={17} aria-hidden="true" />
               </button>
             </div>
             {!readOnly ? (
-              <button className="quiet-action share-rename" onClick={() => shareDialogRef.current?.close("rename")}>
-                Rename scenario
-              </button>
+              <div className="share-scenario">
+                <span title={snapshot.title}>{snapshot.title || "Untitled Border Experiment"}</span>
+                <button className="quiet-action scenario-rename" aria-label="Rename scenario" onClick={() => shareDialogRef.current?.close("rename")}>
+                  <PencilLine size={15} aria-hidden="true" /> Rename
+                </button>
+              </div>
             ) : null}
-            <label className="field">
-              <span>Share link</span>
-              <input ref={shareUrlRef} readOnly value={share.url} onFocus={(event) => event.currentTarget.select()} />
-            </label>
-            <div className={`url-size ${share.size.level}`}>
-              URL size: {share.size.bytes.toLocaleString()} bytes
+            <div className="field">
+              <div className="share-link-label">
+                <label htmlFor="share-url">Share link</label>
+                <small id="share-size" className={`url-size ${share.size.level}`}>
+                  {share.size.bytes.toLocaleString()} bytes
+                </small>
+              </div>
+              <input id="share-url" aria-describedby="share-size" ref={shareUrlRef} readOnly value={share.url} onFocus={(event) => event.currentTarget.select()} />
             </div>
             <div className="dialog-actions">
               <button className="primary" onClick={() => void copyShareUrl()}>
@@ -3774,28 +3768,6 @@ function ownsTransferredRegions(
     const baseOwnerId = baseOwnerByRegionId.get(regionId);
     return Boolean(baseOwnerId && baseOwnerId !== entityId);
   });
-}
-
-function combineProjectedPathData(projectedPaths: Array<ProjectedPathData | null>): ProjectedPathData | null {
-  let pathData = "";
-  let strokePathData = "";
-  let bounds: ProjectedPathData["bounds"] | null = null;
-
-  for (const projected of projectedPaths) {
-    if (!projected) continue;
-    pathData += projected.pathData;
-    strokePathData += projected.strokePathData;
-    bounds = bounds
-      ? {
-          minX: Math.min(bounds.minX, projected.bounds.minX),
-          minY: Math.min(bounds.minY, projected.bounds.minY),
-          maxX: Math.max(bounds.maxX, projected.bounds.maxX),
-          maxY: Math.max(bounds.maxY, projected.bounds.maxY),
-        }
-      : projected.bounds;
-  }
-
-  return pathData && bounds ? { pathData, strokePathData, bounds } : null;
 }
 
 function shouldSkipRenderGapClosing(

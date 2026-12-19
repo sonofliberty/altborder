@@ -86,11 +86,11 @@ function simplifyPolygonCoordinates(polygon: Position[][], tolerance: number): P
 function simplifyRing(ring: Position[], tolerance: number): Position[] {
   if (ring.length <= 4) return ring.map(copyPosition);
 
-  const openRing = positionsEqual(ring[0], ring[ring.length - 1]) ? ring.slice(0, -1) : ring;
-  if (openRing.length <= 3) return ring.map(copyPosition);
+  // Borrow the input vertices until closeRing copies the retained points.
+  const end = positionsEqual(ring[0], ring[ring.length - 1]) ? ring.length - 1 : ring.length;
 
   const toleranceSquared = tolerance * tolerance;
-  const radial = simplifyRadialDistance(openRing, toleranceSquared);
+  const radial = simplifyRadialDistance(ring, end, toleranceSquared);
   const simplified = simplifyDouglasPeucker(radial, toleranceSquared);
   const closed = closeRing(simplified);
 
@@ -101,36 +101,38 @@ function simplifyRing(ring: Position[], tolerance: number): Position[] {
   return closed;
 }
 
-function simplifyRadialDistance(points: Position[], toleranceSquared: number): Position[] {
-  const simplified: Position[] = [copyPosition(points[0])];
+function simplifyRadialDistance(points: Position[], end: number, toleranceSquared: number): Position[] {
+  const simplified: Position[] = [points[0]];
   let previous = points[0];
 
-  for (let index = 1; index < points.length; index += 1) {
+  for (let index = 1; index < end; index += 1) {
     const point = points[index];
     if (distanceSquared(point, previous) > toleranceSquared) {
-      simplified.push(copyPosition(point));
+      simplified.push(point);
       previous = point;
     }
   }
 
-  const last = points[points.length - 1];
+  const last = points[end - 1];
   if (!positionsEqual(simplified[simplified.length - 1], last)) {
-    simplified.push(copyPosition(last));
+    simplified.push(last);
   }
 
   return simplified;
 }
 
 function simplifyDouglasPeucker(points: Position[], toleranceSquared: number): Position[] {
-  if (points.length <= 2) return points.map(copyPosition);
+  if (points.length <= 2) return points;
 
   const keep = new Uint8Array(points.length);
   keep[0] = 1;
   keep[points.length - 1] = 1;
-  const stack: Array<[number, number]> = [[0, points.length - 1]];
+  // Store range endpoints in pairs without allocating an array per split.
+  const stack = [0, points.length - 1];
 
   while (stack.length > 0) {
-    const [firstIndex, lastIndex] = stack.pop() ?? [0, 0];
+    const lastIndex = stack.pop()!;
+    const firstIndex = stack.pop()!;
     let maxDistanceSquared = 0;
     let maxIndex = 0;
 
@@ -144,11 +146,11 @@ function simplifyDouglasPeucker(points: Position[], toleranceSquared: number): P
 
     if (maxDistanceSquared > toleranceSquared) {
       keep[maxIndex] = 1;
-      stack.push([firstIndex, maxIndex], [maxIndex, lastIndex]);
+      stack.push(firstIndex, maxIndex, maxIndex, lastIndex);
     }
   }
 
-  return points.filter((_, index) => keep[index]).map(copyPosition);
+  return points.filter((_, index) => keep[index]);
 }
 
 function closeRing(points: Position[]): Position[] {
@@ -174,8 +176,7 @@ function segmentDistanceSquared(point: Position, start: Position, end: Position)
   if (lengthSquared === 0) return distanceSquared(point, start);
 
   const ratio = Math.max(0, Math.min(1, ((point[0] - start[0]) * dx + (point[1] - start[1]) * dy) / lengthSquared));
-  const projected: Position = [start[0] + ratio * dx, start[1] + ratio * dy];
-  return distanceSquared(point, projected);
+  return (point[0] - (start[0] + ratio * dx)) ** 2 + (point[1] - (start[1] + ratio * dy)) ** 2;
 }
 
 function distanceSquared(a: Position, b: Position): number {

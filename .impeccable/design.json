@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-29T23:06:24Z",
+  "generatedAt": "2026-12-19T15:51:25Z",
   "title": "Design System: AltBorder",
   "extensions": {
     "colorMeta": {
@@ -78,70 +78,70 @@
         "role": "neutral",
         "displayName": "Editor Surface",
         "tonalRamp": [
-          "oklch(15.00% 0.01716 229.97)",
-          "oklch(26.43% 0.01716 229.97)",
-          "oklch(37.86% 0.01716 229.97)",
-          "oklch(49.29% 0.01716 229.97)",
-          "oklch(60.71% 0.01716 229.97)",
-          "oklch(72.14% 0.01716 229.97)",
-          "oklch(83.57% 0.01716 229.97)",
-          "oklch(95.00% 0.01716 229.97)"
+          "oklch(15.00% 0.01146 242.78)",
+          "oklch(26.43% 0.01666 242.78)",
+          "oklch(37.86% 0.02083 242.78)",
+          "oklch(49.29% 0.02083 242.78)",
+          "oklch(60.71% 0.02083 242.78)",
+          "oklch(72.14% 0.02083 242.78)",
+          "oklch(83.57% 0.01666 242.78)",
+          "oklch(95.00% 0.01146 242.78)"
         ]
       },
       "editor-surface-elevated": {
         "role": "neutral",
         "displayName": "Editor Surface Elevated",
         "tonalRamp": [
-          "oklch(15.00% 0.01995 223.56)",
-          "oklch(26.43% 0.01995 223.56)",
-          "oklch(37.86% 0.01995 223.56)",
-          "oklch(49.29% 0.01995 223.56)",
-          "oklch(60.71% 0.01995 223.56)",
-          "oklch(72.14% 0.01995 223.56)",
-          "oklch(83.57% 0.01995 223.56)",
-          "oklch(95.00% 0.01995 223.56)"
+          "oklch(15.00% 0.01446 239.86)",
+          "oklch(26.43% 0.02104 239.86)",
+          "oklch(37.86% 0.02630 239.86)",
+          "oklch(49.29% 0.02630 239.86)",
+          "oklch(60.71% 0.02630 239.86)",
+          "oklch(72.14% 0.02630 239.86)",
+          "oklch(83.57% 0.02104 239.86)",
+          "oklch(95.00% 0.01446 239.86)"
         ]
       },
       "editor-surface-muted": {
         "role": "neutral",
         "displayName": "Editor Surface Muted",
         "tonalRamp": [
-          "oklch(15.00% 0.02069 221.80)",
-          "oklch(26.43% 0.02069 221.80)",
-          "oklch(37.86% 0.02069 221.80)",
-          "oklch(49.29% 0.02069 221.80)",
-          "oklch(60.71% 0.02069 221.80)",
-          "oklch(72.14% 0.02069 221.80)",
-          "oklch(83.57% 0.02069 221.80)",
-          "oklch(95.00% 0.02069 221.80)"
+          "oklch(15.00% 0.01452 237.75)",
+          "oklch(26.43% 0.02113 237.75)",
+          "oklch(37.86% 0.02641 237.75)",
+          "oklch(49.29% 0.02641 237.75)",
+          "oklch(60.71% 0.02641 237.75)",
+          "oklch(72.14% 0.02641 237.75)",
+          "oklch(83.57% 0.02113 237.75)",
+          "oklch(95.00% 0.01452 237.75)"
         ]
       },
       "editor-border": {
         "role": "neutral",
         "displayName": "Editor Border",
         "tonalRamp": [
-          "oklch(15.00% 0.02289 228.04)",
-          "oklch(26.43% 0.02289 228.04)",
-          "oklch(37.86% 0.02289 228.04)",
-          "oklch(49.29% 0.02289 228.04)",
-          "oklch(60.71% 0.02289 228.04)",
-          "oklch(72.14% 0.02289 228.04)",
-          "oklch(83.57% 0.02289 228.04)",
-          "oklch(95.00% 0.02289 228.04)"
+          "oklch(15.00% 0.01372 239.39)",
+          "oklch(26.43% 0.01995 239.39)",
+          "oklch(37.86% 0.02494 239.39)",
+          "oklch(49.29% 0.02494 239.39)",
+          "oklch(60.71% 0.02494 239.39)",
+          "oklch(72.14% 0.02494 239.39)",
+          "oklch(83.57% 0.01995 239.39)",
+          "oklch(95.00% 0.01372 239.39)"
         ]
       },
       "editor-border-strong": {
         "role": "neutral",
         "displayName": "Editor Border Strong",
         "tonalRamp": [
-          "oklch(15.00% 0.02474 165.10)",
-          "oklch(26.43% 0.02474 165.10)",
-          "oklch(37.86% 0.02474 165.10)",
-          "oklch(49.29% 0.02474 165.10)",
-          "oklch(60.71% 0.02474 165.10)",
-          "oklch(72.14% 0.02474 165.10)",
-          "oklch(83.57% 0.02474 165.10)",
-          "oklch(95.00% 0.02474 165.10)"
+          "oklch(15.00% 0.01239 236.16)",
+          "oklch(26.43% 0.01802 236.16)",
+          "oklch(37.86% 0.02252 236.16)",
+          "oklch(49.29% 0.02252 236.16)",
+          "oklch(60.71% 0.02252 236.16)",
+          "oklch(72.14% 0.02252 236.16)",
+          "oklch(83.57% 0.01802 236.16)",
+          "oklch(95.00% 0.01239 236.16)"
         ]
       },
       "editor-input-border": {
@@ -162,70 +162,70 @@
         "role": "primary",
         "displayName": "Editor Primary",
         "tonalRamp": [
-          "oklch(15.00% 0.08144 84.42)",
-          "oklch(26.43% 0.08144 84.42)",
-          "oklch(37.86% 0.08144 84.42)",
-          "oklch(49.29% 0.08144 84.42)",
-          "oklch(60.71% 0.08144 84.42)",
-          "oklch(72.14% 0.08144 84.42)",
-          "oklch(83.57% 0.08144 84.42)",
-          "oklch(95.00% 0.08144 84.42)"
+          "oklch(15.00% 0.04969 80.97)",
+          "oklch(26.43% 0.07227 80.97)",
+          "oklch(37.86% 0.09034 80.97)",
+          "oklch(49.29% 0.09034 80.97)",
+          "oklch(60.71% 0.09034 80.97)",
+          "oklch(72.14% 0.09034 80.97)",
+          "oklch(83.57% 0.07227 80.97)",
+          "oklch(95.00% 0.04969 80.97)"
         ]
       },
       "editor-primary-hover": {
         "role": "primary",
         "displayName": "Editor Primary Hover",
         "tonalRamp": [
-          "oklch(15.00% 0.08148 84.94)",
-          "oklch(26.43% 0.08148 84.94)",
-          "oklch(37.86% 0.08148 84.94)",
-          "oklch(49.29% 0.08148 84.94)",
-          "oklch(60.71% 0.08148 84.94)",
-          "oklch(72.14% 0.08148 84.94)",
-          "oklch(83.57% 0.08148 84.94)",
-          "oklch(95.00% 0.08148 84.94)"
+          "oklch(15.00% 0.04280 83.16)",
+          "oklch(26.43% 0.06226 83.16)",
+          "oklch(37.86% 0.07782 83.16)",
+          "oklch(49.29% 0.07782 83.16)",
+          "oklch(60.71% 0.07782 83.16)",
+          "oklch(72.14% 0.07782 83.16)",
+          "oklch(83.57% 0.06226 83.16)",
+          "oklch(95.00% 0.04280 83.16)"
         ]
       },
       "editor-primary-soft": {
         "role": "primary",
         "displayName": "Editor Primary Soft",
         "tonalRamp": [
-          "oklch(15.00% 0.01548 112.41)",
-          "oklch(26.43% 0.01548 112.41)",
-          "oklch(37.86% 0.01548 112.41)",
-          "oklch(49.29% 0.01548 112.41)",
-          "oklch(60.71% 0.01548 112.41)",
-          "oklch(72.14% 0.01548 112.41)",
-          "oklch(83.57% 0.01548 112.41)",
-          "oklch(95.00% 0.01548 112.41)"
+          "oklch(15.00% 0.01032 98.77)",
+          "oklch(26.43% 0.01500 98.77)",
+          "oklch(37.86% 0.01876 98.77)",
+          "oklch(49.29% 0.01876 98.77)",
+          "oklch(60.71% 0.01876 98.77)",
+          "oklch(72.14% 0.01876 98.77)",
+          "oklch(83.57% 0.01500 98.77)",
+          "oklch(95.00% 0.01032 98.77)"
         ]
       },
       "editor-primary-ink": {
         "role": "primary",
         "displayName": "Editor Primary Ink",
         "tonalRamp": [
-          "oklch(15.00% 0.00954 173.38)",
-          "oklch(26.43% 0.00954 173.38)",
-          "oklch(37.86% 0.00954 173.38)",
-          "oklch(49.29% 0.00954 173.38)",
-          "oklch(60.71% 0.00954 173.38)",
-          "oklch(72.14% 0.00954 173.38)",
-          "oklch(83.57% 0.00954 173.38)",
-          "oklch(95.00% 0.00954 173.38)"
+          "oklch(15.00% 0.00963 86.82)",
+          "oklch(26.43% 0.01401 86.82)",
+          "oklch(37.86% 0.01751 86.82)",
+          "oklch(49.29% 0.01751 86.82)",
+          "oklch(60.71% 0.01751 86.82)",
+          "oklch(72.14% 0.01751 86.82)",
+          "oklch(83.57% 0.01401 86.82)",
+          "oklch(95.00% 0.00963 86.82)"
         ]
       },
       "editor-focus": {
         "role": "neutral",
         "displayName": "Editor Focus",
         "tonalRamp": [
-          "oklch(15.00% 0.08148 84.94)",
-          "oklch(26.43% 0.08148 84.94)",
-          "oklch(37.86% 0.08148 84.94)",
-          "oklch(49.29% 0.08148 84.94)",
-          "oklch(60.71% 0.08148 84.94)",
-          "oklch(72.14% 0.08148 84.94)",
-          "oklch(83.57% 0.08148 84.94)",
-          "oklch(95.00% 0.08148 84.94)"
+          "oklch(15.00% 0.04280 83.16)",
+          "oklch(26.43% 0.06226 83.16)",
+          "oklch(37.86% 0.07782 83.16)",
+          "oklch(49.29% 0.07782 83.16)",
+          "oklch(60.71% 0.07782 83.16)",
+          "oklch(72.14% 0.07782 83.16)",
+          "oklch(83.57% 0.06226 83.16)",
+          "oklch(95.00% 0.04280 83.16)"
         ]
       },
       "editor-danger-bg": {
@@ -652,14 +652,14 @@
         "role": "neutral",
         "displayName": "HOI4 Region Label",
         "tonalRamp": [
-          "oklch(15.00% 0.00937 106.58)",
-          "oklch(26.43% 0.00937 106.58)",
-          "oklch(37.86% 0.00937 106.58)",
-          "oklch(49.29% 0.00937 106.58)",
-          "oklch(60.71% 0.00937 106.58)",
-          "oklch(72.14% 0.00937 106.58)",
-          "oklch(83.57% 0.00937 106.58)",
-          "oklch(95.00% 0.00937 106.58)"
+          "oklch(15.00% 0.02375 86.59)",
+          "oklch(26.43% 0.03454 86.59)",
+          "oklch(37.86% 0.04318 86.59)",
+          "oklch(49.29% 0.04318 86.59)",
+          "oklch(60.71% 0.04318 86.59)",
+          "oklch(72.14% 0.04318 86.59)",
+          "oklch(83.57% 0.03454 86.59)",
+          "oklch(95.00% 0.02375 86.59)"
         ]
       },
       "map-hoi4-region-label-outline": {
@@ -694,28 +694,28 @@
         "role": "primary",
         "displayName": "HOI4 Country Blue",
         "tonalRamp": [
-          "oklch(15.00% 0.06965 249.17)",
-          "oklch(26.43% 0.06965 249.17)",
-          "oklch(37.86% 0.06965 249.17)",
-          "oklch(49.29% 0.06965 249.17)",
-          "oklch(60.71% 0.06965 249.17)",
-          "oklch(72.14% 0.06965 249.17)",
-          "oklch(83.57% 0.06965 249.17)",
-          "oklch(95.00% 0.06965 249.17)"
+          "oklch(15.00% 0.03816 246.62)",
+          "oklch(26.43% 0.05550 246.62)",
+          "oklch(37.86% 0.06938 246.62)",
+          "oklch(49.29% 0.06938 246.62)",
+          "oklch(60.71% 0.06938 246.62)",
+          "oklch(72.14% 0.06938 246.62)",
+          "oklch(83.57% 0.05550 246.62)",
+          "oklch(95.00% 0.03816 246.62)"
         ]
       },
       "map-hoi4-country-rose": {
         "role": "primary",
         "displayName": "HOI4 Country Rose",
         "tonalRamp": [
-          "oklch(15.00% 0.05826 340.77)",
-          "oklch(26.43% 0.05826 340.77)",
-          "oklch(37.86% 0.05826 340.77)",
-          "oklch(49.29% 0.05826 340.77)",
-          "oklch(60.71% 0.05826 340.77)",
-          "oklch(72.14% 0.05826 340.77)",
-          "oklch(83.57% 0.05826 340.77)",
-          "oklch(95.00% 0.05826 340.77)"
+          "oklch(15.00% 0.02907 341.42)",
+          "oklch(26.43% 0.04228 341.42)",
+          "oklch(37.86% 0.05286 341.42)",
+          "oklch(49.29% 0.05286 341.42)",
+          "oklch(60.71% 0.05286 341.42)",
+          "oklch(72.14% 0.05286 341.42)",
+          "oklch(83.57% 0.04228 341.42)",
+          "oklch(95.00% 0.02907 341.42)"
         ]
       },
       "map-hoi4-country-sand": {
@@ -736,14 +736,14 @@
         "role": "primary",
         "displayName": "HOI4 Country Green",
         "tonalRamp": [
-          "oklch(15.00% 0.05819 151.11)",
-          "oklch(26.43% 0.05819 151.11)",
-          "oklch(37.86% 0.05819 151.11)",
-          "oklch(49.29% 0.05819 151.11)",
-          "oklch(60.71% 0.05819 151.11)",
-          "oklch(72.14% 0.05819 151.11)",
-          "oklch(83.57% 0.05819 151.11)",
-          "oklch(95.00% 0.05819 151.11)"
+          "oklch(15.00% 0.03053 151.45)",
+          "oklch(26.43% 0.04441 151.45)",
+          "oklch(37.86% 0.05551 151.45)",
+          "oklch(49.29% 0.05551 151.45)",
+          "oklch(60.71% 0.05551 151.45)",
+          "oklch(72.14% 0.05551 151.45)",
+          "oklch(83.57% 0.04441 151.45)",
+          "oklch(95.00% 0.03053 151.45)"
         ]
       },
       "map-hoi4-country-violet": {
@@ -1295,6 +1295,14 @@
       {
         "name": "short-map-canvas",
         "value": "@container map-canvas (max-height: 240px) and (max-width: 539px)"
+      },
+      {
+        "name": "field-dock",
+        "value": "(min-width: 1024px) and (min-height: 540px)"
+      },
+      {
+        "name": "header-search",
+        "value": "1101px"
       }
     ]
   },
@@ -1327,9 +1335,9 @@
       "name": "Editor mode navigation",
       "kind": "nav",
       "refersTo": "editor-mode-nav",
-      "description": "Flat tabs on the country panel; the current mode has gold text and a gold bottom mark.",
+      "description": "The Field B2 dock shows the active mode with a gold inset border.",
       "html": "<nav class=\"ds-modes\" role=\"tablist\" aria-label=\"Editor mode\"><button role=\"tab\" aria-selected=\"false\">Inspect</button><button role=\"tab\" aria-selected=\"true\">Transfer</button><button role=\"tab\" aria-selected=\"false\">Divide</button><button role=\"tab\" aria-selected=\"false\">Merge</button></nav>",
-      "css": ".ds-modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:0;background:transparent;border:0;border-bottom:1px solid var(--color-border)}.ds-modes button{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;font-size:12px;min-height:48px;padding:0 8px;color:var(--color-text);background:transparent;border:1px solid transparent;border-radius:0;cursor:pointer;transition:background-color 150ms ease,border-color 150ms ease,box-shadow 150ms ease,color 150ms ease}.ds-modes button:hover{background:var(--color-surface-muted);border-color:var(--color-primary)}.ds-modes button:active{background:var(--color-primary-soft)}.ds-modes button[aria-selected=\"true\"]{background:transparent;border-color:transparent;box-shadow:inset 0 -2px var(--color-primary);color:var(--color-primary-hover)}.ds-modes button:focus-visible{outline:3px solid var(--color-focus);outline-offset:2px}@media(max-width:767px) and (min-height:501px),(max-width:539px){.ds-modes button{min-height:44px;font-size:13px}}@media(prefers-reduced-motion:reduce){.ds-modes button{transition:none}}"
+      "css": ".ds-modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:0;background:transparent;border:0;border-bottom:1px solid var(--color-border)}.ds-modes button{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;font-size:12px;min-height:48px;padding:0 8px;color:var(--color-text);background:transparent;border:1px solid transparent;border-radius:0;cursor:pointer;transition:background-color 150ms ease,border-color 150ms ease,box-shadow 150ms ease,color 150ms ease}.ds-modes button:hover{background:var(--color-surface-muted);border-color:var(--color-primary)}.ds-modes button:active{background:var(--color-primary-soft)}.ds-modes button[aria-selected=\"true\"]{background:var(--color-primary-soft);border-color:transparent;box-shadow:inset 0 0 0 1px var(--color-primary);color:var(--color-primary-hover)}.ds-modes button:focus-visible{outline:3px solid var(--color-focus);outline-offset:2px}@media(max-width:767px) and (min-height:501px),(max-width:539px){.ds-modes button{min-height:52px;font-size:13px}}@media(prefers-reduced-motion:reduce){.ds-modes button{transition:none}}.ds-modes button{border-radius:4px}@media(min-width:1024px) and (min-height:540px){.ds-modes button{font-size:15px;min-height:42px;padding:0 3px}}"
     },
     {
       "name": "Country tool panel",
@@ -1337,7 +1345,7 @@
       "refersTo": "editor-hud-panel",
       "description": "Floating desktop country surface with a separate action footer; the phone sheet uses top corners only.",
       "html": "<section class=\"ds-hud\"><header class=\"ds-hud-heading\"><h2>Germany</h2><span>16 regions</span></header><div class=\"ds-hud-body\"><strong>Choose regions</strong><p>Click regions on the map to select them.</p></div><footer class=\"ds-hud-footer\"><button disabled>Transfer 0 regions<svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg></button><p>Select regions on the map or by name.</p></footer></section>",
-      "css": ".ds-hud{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;display:flex;flex-direction:column;width:326px;max-width:100%;overflow:hidden;border:0;border-radius:10px;background:var(--color-surface);color:var(--color-text);box-shadow:0 16px 40px rgb(4 12 16 / 28%)}.ds-hud-heading{padding:20px 20px 10px}.ds-hud-heading h2{margin:0;color:var(--color-text-strong);font-size:22px;font-weight:600;line-height:1.2;letter-spacing:-.02em}.ds-hud-heading span{display:block;margin-top:6px;font-size:11px;color:var(--color-muted)}.ds-hud-body{padding:20px}.ds-hud-body strong{font-size:13px;font-weight:650;color:var(--color-text-strong)}.ds-hud-body p{font-size:12px;line-height:1.5;color:var(--color-muted)}.ds-hud-footer{flex-shrink:0;border-top:1px solid var(--color-border);padding:16px 20px 18px}.ds-hud-footer button{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;display:flex;align-items:center;justify-content:space-between;gap:7px;width:100%;min-height:44px;padding:0 12px;border:1px solid var(--color-primary);border-radius:4px;background:var(--color-primary);color:var(--color-primary-ink);font-size:13px;font-weight:700;cursor:pointer;transition:background-color 130ms ease,border-color 130ms ease}.ds-hud-footer button:not(:disabled):hover{background:var(--color-primary-hover);border-color:var(--color-primary-hover)}.ds-hud-footer button:not(:disabled):active{background:var(--color-primary)}.ds-hud-footer button:focus-visible{outline:3px solid var(--color-focus);outline-offset:2px}.ds-hud-footer button:disabled{opacity:.54;cursor:not-allowed}.ds-hud-footer p{margin:10px 0 0;text-align:center;font-size:11px;line-height:1.4;color:var(--color-muted)}@media(max-width:767px) and (min-height:501px),(max-width:539px){.ds-hud{width:100%;border-top:1px solid var(--color-border-strong);border-radius:14px 14px 0 0;box-shadow:0 -6px 24px rgb(4 12 16 / 16%)}.ds-hud-heading h2{font-size:20px;letter-spacing:normal}.ds-hud-body{padding:14px 20px}.ds-hud-footer{padding:12px 20px 16px}.ds-hud-footer button{min-height:46px}}@media(prefers-reduced-motion:reduce){.ds-hud-footer button{transition:none}}"
+      "css": ".ds-hud{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;display:flex;flex-direction:column;width:326px;max-width:100%;overflow:hidden;border:0;border-radius:5px;background:var(--color-surface);color:var(--color-text);box-shadow:0 16px 40px rgb(4 12 16 / 28%)}.ds-hud-heading{padding:20px 20px 10px}.ds-hud-heading h2{margin:0;color:var(--color-text-strong);font-size:22px;font-weight:600;line-height:1.2;letter-spacing:-.02em}.ds-hud-heading span{display:block;margin-top:6px;font-size:11px;color:var(--color-muted)}.ds-hud-body{padding:20px}.ds-hud-body strong{font-size:13px;font-weight:650;color:var(--color-text-strong)}.ds-hud-body p{font-size:12px;line-height:1.5;color:var(--color-muted)}.ds-hud-footer{flex-shrink:0;border-top:1px solid var(--color-border);padding:16px 20px 18px}.ds-hud-footer button{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;display:flex;align-items:center;justify-content:space-between;gap:7px;width:100%;min-height:44px;padding:0 12px;border:1px solid var(--color-primary);border-radius:4px;background:var(--color-primary);color:var(--color-primary-ink);font-size:13px;font-weight:700;cursor:pointer;transition:background-color 130ms ease,border-color 130ms ease}.ds-hud-footer button:not(:disabled):hover{background:var(--color-primary-hover);border-color:var(--color-primary-hover)}.ds-hud-footer button:not(:disabled):active{background:var(--color-primary)}.ds-hud-footer button:focus-visible{outline:3px solid var(--color-focus);outline-offset:2px}.ds-hud-footer button:disabled{opacity:.54;cursor:not-allowed}.ds-hud-footer p{margin:10px 0 0;text-align:center;font-size:11px;line-height:1.4;color:var(--color-muted)}@media(max-width:767px) and (min-height:501px),(max-width:539px){.ds-hud{width:100%;border-top:1px solid var(--color-border-strong);border-radius:5px 5px 0 0;box-shadow:0 -6px 24px rgb(4 12 16 / 16%)}.ds-hud-heading h2{font-size:20px;letter-spacing:normal}.ds-hud-body{padding:14px 20px}.ds-hud-footer{padding:12px 20px 16px}.ds-hud-footer button{min-height:46px}}@media(prefers-reduced-motion:reduce){.ds-hud-footer button{transition:none}}"
     },
     {
       "name": "Editor country swatch",
@@ -1353,7 +1361,7 @@
       "refersTo": "map-hoi4",
       "description": "Country fill, thin border, and name sample. Geometry is illustrative; the full map adds projected raster layers.",
       "html": "<svg class=\"ds-map-hoi4\" viewBox=\"0 0 320 160\" role=\"img\" aria-label=\"HOI4 map marks\"><rect width=\"320\" height=\"160\"/><path d=\"M55 28 L190 18 L258 60 L236 131 L117 144 L45 100 Z\"/><text x=\"155\" y=\"84\" text-anchor=\"middle\">COUNTRY</text></svg>",
-      "css": "@font-face{font-family:\"Barlow Map\";src:url(\"/fonts/barlow-semibold.ttf\") format(\"truetype\");font-style:normal;font-weight:600;font-display:swap}.ds-map-hoi4{display:block;width:100%;max-width:480px;background:#253248}.ds-map-hoi4 rect{fill:#253248}.ds-map-hoi4 path{fill:#53779b;stroke:#202630;stroke-width:.95;stroke-linejoin:round;vector-effect:non-scaling-stroke}.ds-map-hoi4 text{font-family:\"Barlow Map\",sans-serif;font-size:18px;font-weight:600;letter-spacing:.035em;fill:#202731;stroke:#d8d9d3;stroke-width:.075em;stroke-linejoin:round;paint-order:stroke fill}"
+      "css": "@font-face{font-family:\"Barlow Map\";src:url(\"/fonts/barlow-semibold.ttf\") format(\"truetype\");font-style:normal;font-weight:600;font-display:swap}.ds-map-hoi4{display:block;width:100%;max-width:480px;background:#253248}.ds-map-hoi4 rect{fill:#253248}.ds-map-hoi4 path{fill:#456b8d;stroke:#202630;stroke-width:1.45;stroke-linejoin:round;vector-effect:non-scaling-stroke}.ds-map-hoi4 text{font-family:\"Barlow Map\",sans-serif;font-size:18px;font-weight:600;letter-spacing:.055em;fill:#202731;stroke:#d8d9d3;stroke-width:.09em;stroke-linejoin:round;paint-order:stroke fill}"
     },
     {
       "name": "EU4 map marks",
@@ -1367,7 +1375,7 @@
       "name": "Map theme control",
       "kind": "custom",
       "refersTo": "map-theme-selector",
-      "description": "Native radio group at the lower left, available in editor, shared, and presentation views. Phone layouts hide the decorative label, retain the legend, and keep touch targets. Zoom controls sit separately at the lower right.",
+      "description": "Native radio group at the lower left, available in editor, shared, and presentation views. Phone layouts and the wide mode dock hide the decorative label, retain the legend, and keep touch targets. Zoom controls sit separately at the lower right.",
       "html": "<fieldset class=\"ds-theme-selector\"><legend class=\"ds-theme-legend\">Map theme</legend><span class=\"ds-theme-label\" aria-hidden=\"true\">Map theme</span><div class=\"ds-theme-options\"><label class=\"ds-theme-option\" title=\"Hearts of Iron IV\"><input type=\"radio\" name=\"ds-map-theme\" value=\"hoi4\" checked/><span>HOI4</span></label><label class=\"ds-theme-option\" title=\"Europa Universalis IV\"><input type=\"radio\" name=\"ds-map-theme\" value=\"eu4\"/><span>EU4</span></label></div></fieldset>",
       "css": ".ds-theme-selector{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif}.ds-theme-selector {\n  align-items: center;\n  background: var(--color-surface);\n  border: 1px solid var(--color-border);\n  border-radius: 4px;\n  display: inline-flex;\n  gap: 10px;\n  margin: 0;\n  min-inline-size: 0;\n  padding: 3px 3px 3px 12px;\n}\n\n.ds-theme-legend {\n  clip-path: inset(50%);\n  height: 1px;\n  overflow: hidden;\n  padding: 0;\n  position: absolute;\n  white-space: nowrap;\n  width: 1px;\n}\n\n.ds-theme-label {\n  color: var(--color-muted);\n  font-size: 12px;\n  white-space: nowrap;\n}\n\n.ds-theme-options {\n  display: flex;\n  gap: 2px;\n}\n\n.ds-theme-option {\n  cursor: pointer;\n  position: relative;\n}\n\n.ds-theme-option input {\n  cursor: pointer;\n  height: 100%;\n  inset: 0;\n  margin: 0;\n  opacity: 0;\n  position: absolute;\n  width: 100%;\n}\n\n.ds-theme-option span {\n  align-items: center;\n  border: 1px solid transparent;\n  border-radius: 3px;\n  color: var(--color-text);\n  display: flex;\n  font-size: 12px;\n  font-weight: 650;\n  justify-content: center;\n  min-height: var(--control-height);\n  min-width: 50px;\n  padding: 0 10px;\n}\n\n.ds-theme-option:hover span {\n  background: var(--color-surface-muted);\n  border-color: var(--color-primary);\n}\n\n.ds-theme-option input:checked + span {\n  background: var(--color-primary);\n  border-color: var(--color-primary);\n  color: var(--color-primary-ink);\n}\n\n.ds-theme-option:hover input:checked + span {\n  background: var(--color-primary-hover);\n  border-color: var(--color-primary-hover);\n}\n\n.ds-theme-option input:focus-visible + span {\n  outline: 3px solid var(--color-focus);\n  outline-offset: 2px;\n}\n\n@media (max-width: 900px), (pointer: coarse) {\n  .ds-theme-option span {\n    min-height: 44px;\n  }\n}\n\n@media (forced-colors: active) {\n  .ds-theme-option input:checked + span {\n    border-color: Highlight;\n    outline: 2px solid Highlight;\n    outline-offset: -3px;\n  }\n}\n@media(max-width:767px) and (min-height:501px),(max-width:539px){.ds-theme-selector{padding-left:3px;gap:0}.ds-theme-label{display:none}}"
     },
@@ -1375,9 +1383,9 @@
       "name": "Global country search",
       "kind": "input",
       "refersTo": "editor-map-search",
-      "description": "Map search at the top left, separate from destination fields in country tools.",
+      "description": "Country search sits in the header from 1101px and on the map at smaller widths.",
       "html": "<label class=\"ds-map-search\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input type=\"search\" aria-label=\"Find a country\" placeholder=\"Find a country\" /></label>",
-      "css": ".ds-map-search{position:relative;display:block;width:250px;max-width:100%;filter:drop-shadow(0 5px 12px rgb(4 12 16 / 16%))}.ds-map-search svg{position:absolute;left:10px;top:14px;pointer-events:none;color:var(--color-muted)}.ds-map-search input{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;width:100%;min-height:44px;padding:7px 48px 7px 32px;border:1px solid transparent;border-radius:6px;background:var(--color-surface);color:var(--color-text);font-size:13px;caret-color:var(--color-primary-hover);transition:border-color 130ms ease}.ds-map-search input:hover,.ds-map-search input:focus{border-color:var(--color-primary)}.ds-map-search input:focus-visible{outline:3px solid var(--color-focus);outline-offset:2px}.ds-map-search input::placeholder{color:var(--color-subtle);opacity:1}@media(max-width:767px) and (min-height:501px),(max-width:539px){.ds-map-search input{font-size:16px}}"
+      "css": ".ds-map-search{position:relative;display:block;width:250px;max-width:100%;filter:drop-shadow(0 5px 12px rgb(4 12 16 / 16%))}.ds-map-search svg{position:absolute;left:10px;top:14px;pointer-events:none;color:var(--color-muted)}.ds-map-search input{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;width:100%;min-height:44px;padding:7px 48px 7px 32px;border:1px solid transparent;border-radius:6px;background:var(--color-surface);color:var(--color-text);font-size:13px;caret-color:var(--color-primary-hover);transition:border-color 130ms ease}.ds-map-search input:hover,.ds-map-search input:focus{border-color:var(--color-primary)}.ds-map-search input:focus-visible{outline:3px solid var(--color-focus);outline-offset:2px}.ds-map-search input::placeholder{color:var(--color-subtle);opacity:1}@media(max-width:767px) and (min-height:501px),(max-width:539px){.ds-map-search input{font-size:16px}}@media(min-width:1101px){.ds-map-search input{background:#10171c;font-size:15px}}"
     },
     {
       "name": "AltBorder Own World logo",
@@ -1390,11 +1398,11 @@
   ],
   "narrative": {
     "northStar": "Two political maps, one editor",
-    "overview": "HOI4 uses dark blue water, muted country colors, strong terrain relief, thin borders, and outlined Barlow names. EU4 uses brighter political colors, pale coastal water, fine borders, subtle relief, and spaced Cinzel names. These are original AltBorder styles informed by the two games. HOI4 is the default theme.\n\nThe editor uses dark surfaces, warm gold actions, sans-serif headings, and compact controls. Country tools float over the desktop map and form a collapsible bottom sheet on phones. Flat mode tabs and a fixed action footer keep the active task clear. The map combines SVG geometry with projected raster layers. A theme changes the map appearance. Country ownership, geometry, names, and explicit colors stay intact.\n\nThe approved Own World logo uses a flowing flag with two invented territories and custom title-case AltBorder lettering. Orange and cream identify the app on its dark header. The logo has its own palette; map themes and editor controls retain their existing colors.",
+    "overview": "HOI4 uses dark blue water, muted country colors, subdued relief, solid country borders, dashed regional borders, and outlined Barlow names. EU4 uses brighter political colors, pale coastal water, fine borders, subtle relief, and spaced Cinzel names. These are original AltBorder styles informed by the two games. HOI4 is the default theme.\n\nThe editor uses dark surfaces, warm gold actions, sans-serif headings, and compact controls. Country tools float over the desktop map and form a collapsible bottom sheet on phones. The Field B2 mode dock and a fixed action footer keep the active task clear. The map combines SVG geometry with projected raster layers. A theme changes the map appearance. Country ownership, geometry, names, and explicit colors stay intact.\n\nThe approved Own World logo uses a flowing flag with two invented territories and custom title-case AltBorder lettering. Orange and cream identify the app on its dark header. The logo has its own palette; map themes and editor controls retain their existing colors.",
     "keyCharacteristics": [
       "A flowing two-territory flag and custom title-case AltBorder lettering.",
       "Two distinct map palettes with thin country borders.",
-      "Strong HOI4 relief and subtle EU4 relief over live country fills.",
+      "Subdued HOI4 relief and subtle EU4 relief over live country fills.",
       "Uppercase Barlow or Cinzel country names without map flags.",
       "Dark country tools with warm gold actions and a two-choice map theme control.",
       "A full-width map, a floating country panel, and a phone bottom sheet with visible primary actions."
@@ -1436,7 +1444,7 @@
       "Do keep brand colors within brand artwork.",
       "Do use the selected theme for default country display colors.",
       "Do keep the six-color canonical baseline for state and shared-link compatibility.",
-      "Do keep country borders thin: HOI4 (0.95px) and EU4 (0.8px).",
+      "Do keep country borders thin: HOI4 (1.45px) and EU4 (0.8px).",
       "Do preserve explicit country color values when themes change or scenarios load.",
       "Do show more region detail as the user zooms in.",
       "Do keep ocean labels at full opacity where they are visible.",

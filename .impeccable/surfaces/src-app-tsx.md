@@ -2,7 +2,7 @@
 version: 1
 slug: "src-app-tsx"
 primary_target: "src/App.tsx"
-related_targets: ["src/styles.css","src/mapVisualStyle.ts","src/labelLayout.ts","src/mapThemes.ts","src/MapThemeLayers.tsx","src/mapThemeLayers.css","src/MapThemeSelector.tsx","src/mapThemeSelector.css","src/main.tsx","src/MapChangeOverlay.tsx","src/mapChange.ts","src/boundaryEdges.ts"]
+related_targets: ["src/styles.css","src/editorHud.css","src/EditorSidePanel.tsx","src/mapVisualStyle.ts","src/labelLayout.ts","src/mapThemes.ts","src/MapThemeLayers.tsx","src/mapThemeLayers.css","src/MapThemeSelector.tsx","src/mapThemeSelector.css","src/main.tsx","src/MapChangeOverlay.tsx","src/mapChange.ts","src/boundaryEdges.ts"]
 ---
 
 # World map
@@ -10,6 +10,12 @@ related_targets: ["src/styles.css","src/mapVisualStyle.ts","src/labelLayout.ts",
 Mode: Operate. Scope: map appearance and its theme control. Keep editor identity, map geometry, scenario links, and editing tools intact. The user approved two game-inspired map themes on 2026-10-12, with thinner HOI4 borders.
 
 ## Direction contract
+
+The user selected Field with the Borders map. This replaces the earlier HOI4 styling and fixed panel tab placement. Keep EU4 and scenario data intact. In the first viewport use a blue-black editor, gold active controls, a compact right panel, a bottom mode dock on wide screens and a bottom sheet on phones. Strong country colors, quieter relief, solid national borders and dashed regional borders separate territory at editing scale. A gold fill and continuous outline identify the regions to transfer. Keep Undo and the existing transfer motion.
+
+The approved reference is B2 in design/editor-concepts/field.html. The editor keeps the two theme radio buttons accessible on the map. Search moves into the header above 1100px. The desktop dock uses the same keyboard controls as the phone tabs. In HOI4, the first selection limits region labels to selected regions. EU4 keeps its original labeling rules.
+
+## Previous map direction, October 2026
 
 THESIS: Two visibly distinct political maps let a person choose between the dark terrain of HOI4 and the bright political colors of EU4.
 

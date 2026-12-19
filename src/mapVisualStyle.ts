@@ -34,8 +34,7 @@ const politicalCountryColors = new Map<string, number>([
   ["SWE", 1], ["NOR", 0], ["FIN", 0], ["JPN", 3],
 ]);
 
-/** Apply the default appearance before restoring a scenario's explicit colors. */
-export function applyPoliticalMapPalette(data: MapData): MapData {
+export function getCountryNeighbors(data: MapData): Map<string, Set<string>> {
   const neighbors = new Map(data.countries.map((country) => [country.id, new Set<string>()]));
   const owners = new Map(data.countries.flatMap((country) =>
     country.regionIds.map((regionId) => [regionId, country.id] as const),
@@ -48,13 +47,23 @@ export function applyPoliticalMapPalette(data: MapData): MapData {
     neighbors.get(a)?.add(b);
     neighbors.get(b)?.add(a);
   }
+  return neighbors;
+}
 
-  const colors = new Map(data.countries.filter((country) => country.isCustom)
-    .map((country) => [country.id, country.color.toLowerCase()]));
+/** Apply the default appearance before restoring a scenario's explicit colors. */
+export function applyPoliticalMapPalette(data: MapData): MapData {
+  const neighbors = getCountryNeighbors(data);
+  const usedColors = new Map(data.countries.map((country) => [country.id, new Set<string>()]));
+  const colors = new Map<string, string>();
+  // Only adjacent countries gain a constraint when a color is assigned.
+  function assign(id: string, color: string) {
+    colors.set(id, color);
+    for (const neighbor of neighbors.get(id)!) usedColors.get(neighbor)!.add(color);
+  }
+  for (const country of data.countries) {
+    if (country.isCustom) assign(country.id, country.color.toLowerCase());
+  }
   const remaining = data.countries.filter((country) => !country.isCustom).map((country) => country.id).sort();
-  const usedColors = (id: string) => new Set(
-    [...neighbors.get(id)!].map((neighbor) => colors.get(neighbor)).filter((color) => color !== undefined),
-  );
 
   // Establish the preview's named countries first, then color the most
   // constrained neighbors. Stable ties make data ordering irrelevant.
@@ -64,7 +73,7 @@ export function applyPoliticalMapPalette(data: MapData): MapData {
     let saturation = -1;
     let degree = -1;
     remaining.forEach((id, index) => {
-      const nextSaturation = usedColors(id).size;
+      const nextSaturation = usedColors.get(id)!.size;
       const nextDegree = neighbors.get(id)!.size;
       const nextPriority = politicalCountryColors.has(id) ? 1 : 0;
       if (nextPriority > priority || (nextPriority === priority && (
@@ -77,14 +86,14 @@ export function applyPoliticalMapPalette(data: MapData): MapData {
       }
     });
     const [id] = remaining.splice(nextIndex, 1);
-    const used = usedColors(id);
+    const used = usedColors.get(id)!;
     const preferred = politicalCountryColors.get(id)
       ?? Array.from(id).reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % politicalPalette.length;
     const color = Array.from({ length: politicalPalette.length }, (_, offset) =>
       politicalPalette[(preferred + offset) % politicalPalette.length],
     ).find((candidate) => !used.has(candidate));
     if (!color) throw new Error("The political map palette cannot separate neighboring countries.");
-    colors.set(id, color);
+    assign(id, color);
   }
 
   return {

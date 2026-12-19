@@ -1,5 +1,16 @@
 import type { ProjectedBounds, ZoomState } from "./mapZoom";
 
+/** Round outward because projection bounds precede SVG coordinate rounding. */
+export function classifyProjectedPath(box: ProjectedBounds, viewport: ProjectedBounds): "outside" | "inside" | "crossing" {
+  const minX = Math.floor(box.minX);
+  const minY = Math.floor(box.minY);
+  const maxX = Math.ceil(box.maxX);
+  const maxY = Math.ceil(box.maxY);
+  if (maxX < viewport.minX || minX > viewport.maxX || maxY < viewport.minY || minY > viewport.maxY) return "outside";
+  if (minX >= viewport.minX && maxX <= viewport.maxX && minY >= viewport.minY && maxY <= viewport.maxY) return "inside";
+  return "crossing";
+}
+
 export function shouldCullPaths({
   minZoom,
   zoomScale,

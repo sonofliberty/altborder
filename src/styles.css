@@ -5,17 +5,17 @@
   --color-muted: #a8b0ad;
   --color-subtle: #909c99;
   --color-app-bg: #111b20;
-  --color-surface: #172126;
-  --color-surface-elevated: #1e2b30;
-  --color-surface-muted: #253338;
-  --color-border: #314047;
-  --color-border-strong: #485951;
+  --color-surface: #19232b;
+  --color-surface-elevated: #202e38;
+  --color-surface-muted: #2b3a44;
+  --color-border: #36444e;
+  --color-border-strong: #53616a;
   --color-input-border: #697b73;
-  --color-primary: #c8ac73;
-  --color-primary-hover: #e0c48a;
-  --color-primary-soft: #34352c;
-  --color-primary-ink: #1b211f;
-  --color-focus: #e0c48a;
+  --color-primary: #e7c384;
+  --color-primary-hover: #f3d69f;
+  --color-primary-soft: #39372c;
+  --color-primary-ink: #211d14;
+  --color-focus: #f3d69f;
   --control-height: 38px;
   --color-danger-bg: #38282a;
   --color-danger-border: #805052;
@@ -348,15 +348,18 @@ textarea {
 }
 
 .presentation-caption {
-  bottom: 22px;
+  background: var(--color-surface);
+  border-radius: 6px;
+  bottom: 88px;
   color: var(--color-muted);
   display: grid;
   gap: 4px;
-  max-width: calc(100% - 200px);
+  width: 146px;
+  padding: 8px 12px;
   pointer-events: none;
   position: absolute;
-  right: 22px;
-  text-align: right;
+  right: 24px;
+  text-align: center;
 }
 
 .presentation-caption-brand {
@@ -610,8 +613,8 @@ textarea {
 .coastline-line,
 .country-border-line,
 .administrative-border-line,
-.selected-country-aura,
-.selected-country-outline {
+.selected-country-boundary-highlight > path,
+.selected-country-glow {
   fill: none;
   stroke-linecap: butt;
   stroke-linejoin: round;
@@ -665,16 +668,8 @@ textarea {
 .selected-region-overlay,
 .selected-region-tint,
 .selected-region-outline,
-.selected-country-overlay,
-.selected-country-tint,
-.selected-country-aura,
-.selected-country-outline {
+.selected-country-boundary-highlight {
   pointer-events: none;
-}
-
-.selected-country-tint {
-  fill: currentColor;
-  fill-opacity: 0.09;
 }
 
 .selected-region-tint {
@@ -690,36 +685,37 @@ textarea {
   vector-effect: non-scaling-stroke;
 }
 
-.selected-country-aura,
-.selected-country-outline {
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: butt;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
+.selected-country-boundary-highlight {
+  animation: selection-in 320ms ease-out;
+  transition: opacity 220ms ease-out;
 }
 
-.selected-country-aura-outer {
-  animation: selected-aura-outer-in 320ms cubic-bezier(0.22, 1, 0.36, 1);
-  stroke-opacity: 0.1;
-  stroke-width: 10;
+.selected-country-glow {
+  stroke: #ffd480;
+  stroke-opacity: 0.48;
+  stroke-width: 18;
 }
 
-.selected-country-aura-inner {
-  animation: selected-aura-inner-in 280ms cubic-bezier(0.22, 1, 0.36, 1);
-  stroke-opacity: 0.24;
-  stroke-width: 5;
+.selected-country-keyline {
+  stroke: #171917;
+  stroke-width: 5.6;
 }
 
 .selected-country-outline {
-  animation: selected-outline-in 220ms ease-out;
-  stroke: color-mix(in srgb, currentColor 76%, #ffffff);
-  stroke-opacity: 0.96;
-  stroke-width: 1.35;
+  stroke: #fff3c6;
+  stroke-width: 2.6;
 }
 
-.selected-country-tint {
-  animation: selected-tint-in 260ms ease-out;
+@container map-canvas (max-width: 539px) {
+  .selected-country-glow { stroke-width: 12; }
+  .selected-country-keyline { stroke-width: 3.8; }
+  .selected-country-outline { stroke-width: 1.8; }
+}
+
+.map .country-labels [data-selected] .country-label {
+  fill: #fff1ce;
+  stroke: #181e24;
+  stroke-width: 0.13em;
 }
 
 .selected-region-outline {
@@ -820,15 +816,6 @@ textarea {
 
 .map-change-borders-settling .map-change-border-after {
   opacity: 1;
-}
-
-.selected-country-tint,
-.selected-country-boundary-highlight {
-  transition: opacity 220ms ease-out;
-}
-
-.map-stage:has(.map-change) .selected-country-tint {
-  opacity: 0;
 }
 
 .map-stage:has(.map-change) .selected-country-boundary-highlight {
@@ -1037,7 +1024,6 @@ textarea {
   display: flex;
   font-size: 11px;
   gap: 5px;
-  justify-content: flex-end;
 }
 
 .field {
@@ -1077,27 +1063,11 @@ textarea {
 }
 
 .country-intro {
-  display: grid;
-  gap: 10px;
-  padding: 22px 4px 16px;
-}
-
-.country-intro h2 {
-  color: var(--color-text-strong);
-  font-family: var(--font-atlas);
-  font-size: 31px;
-  font-weight: 400;
-  line-height: 1.1;
+  color: var(--color-text);
+  font-size: 14px;
+  line-height: 1.5;
   margin: 0;
-  max-width: 250px;
-  text-wrap: balance;
-}
-
-.country-intro p {
-  color: var(--color-muted);
-  font-size: 13px;
-  line-height: 1.6;
-  margin: 0;
+  text-wrap: pretty;
 }
 
 .country-search {
@@ -1154,12 +1124,16 @@ textarea {
   border-color: transparent;
   display: grid;
   gap: 8px;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
   justify-items: start;
   min-height: 36px;
   padding: 6px 8px;
   text-align: left;
   width: 100%;
+}
+
+.country-search-results button img {
+  object-fit: contain;
 }
 
 .country-search-results button.active,
@@ -1269,31 +1243,6 @@ textarea {
   border-radius: 2px;
   height: 10px;
   width: 10px;
-}
-
-.compact-context-card .country-summary {
-  align-items: start;
-  border-bottom: 0;
-  gap: 10px;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  padding-block: 8px 0;
-}
-
-.compact-context-card .country-summary-flag {
-  height: 39px;
-  width: 52px;
-}
-
-.compact-context-card .country-summary-text {
-  grid-column: 2;
-}
-
-.compact-context-card .country-summary-clear {
-  grid-column: 3;
-}
-
-.compact-context-card .country-summary-name {
-  font-size: 22px;
 }
 
 .country-edit-fields {
@@ -1625,6 +1574,8 @@ details[open] > summary > .disclosure-icon {
   padding: 2px 7px;
 }
 
+.region-browser > .field,
+.region-browser > .hint,
 .region-browser .region-list {
   margin: 0 10px 10px;
 }
@@ -1632,6 +1583,27 @@ details[open] > summary > .disclosure-icon {
 .flag-editor {
   border-top: 1px solid var(--color-border);
   padding-top: 10px;
+}
+
+.viewer-appearance {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.viewer-appearance > div > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-muted);
+  margin-top: 4px;
+}
+
+.viewer-appearance .country-swatch {
+  width: 16px;
+  height: 16px;
 }
 
 .flag-preview-row {
@@ -1724,10 +1696,6 @@ details[open] > summary > .disclosure-icon {
   margin-top: 2px;
 }
 
-.compact-context-card {
-  gap: 8px;
-}
-
 .workflow-step {
   animation: section-open-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
   border-bottom: 1px solid var(--color-border);
@@ -1757,53 +1725,10 @@ details[open] > summary > .disclosure-icon {
   text-transform: uppercase;
 }
 
-.region-detail {
-  background: var(--color-surface-elevated);
-  border: 1px solid var(--color-border);
-  border-radius: 6px;
-  display: grid;
-  gap: 12px;
-  padding: 12px;
-}
-
-.region-detail-header {
-  border-bottom: 1px solid var(--color-border);
-  padding-bottom: 9px;
-}
-
-.region-detail span,
 .region-row small {
   color: var(--color-muted);
   font-size: 11px;
   font-weight: 650;
-}
-
-.region-detail strong {
-  color: var(--color-text-strong);
-  display: block;
-  font-size: 16px;
-  line-height: 1.2;
-  margin-top: 2px;
-  overflow-wrap: anywhere;
-}
-
-.region-actions {
-  display: grid;
-  gap: 8px;
-  grid-template-columns: 1fr 1fr;
-}
-
-.region-actions button:last-child {
-  grid-column: 1 / -1;
-}
-
-.transfer-region-detail {
-  gap: 9px;
-  padding: 10px;
-}
-
-.transfer-region-detail .region-detail-header {
-  padding-bottom: 7px;
 }
 
 .region-list {
@@ -2007,30 +1932,8 @@ details[open] > summary > .disclosure-icon {
   }
 }
 
-@keyframes selected-tint-in {
-  from {
-    fill-opacity: 0;
-  }
-}
-
-@keyframes selected-aura-outer-in {
-  from {
-    stroke-opacity: 0;
-    stroke-width: 2;
-  }
-}
-
-@keyframes selected-aura-inner-in {
-  from {
-    stroke-opacity: 0;
-    stroke-width: 1;
-  }
-}
-
-@keyframes selected-outline-in {
-  from {
-    stroke-opacity: 0;
-  }
+@keyframes selection-in {
+  from { opacity: 0; }
 }
 
 @keyframes transfer-confirmation-life {
@@ -2087,6 +1990,7 @@ details[open] > summary > .disclosure-icon {
 
 .share-dialog {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   max-height: calc(100dvh - 32px);
   max-width: 620px;
@@ -2141,16 +2045,40 @@ details[open] > summary > .disclosure-icon {
   margin: 4px 0 0;
 }
 
-.url-size {
-  border-radius: 6px;
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  padding: 7px 9px;
+.share-scenario,
+.share-link-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
-.url-size.ok {
-  background: var(--color-success-bg);
-  color: var(--color-success-text);
+.share-scenario > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+}
+
+.share-dialog .field {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.share-link-label {
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.url-size {
+  font-size: 12px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.url-size:not(.ok) {
+  border-radius: 4px;
+  padding: 3px 6px;
 }
 
 .url-size.warn {
@@ -2230,16 +2158,6 @@ details[open] > summary > .disclosure-icon {
     box-shadow: none;
   }
 
-  .country-intro {
-    gap: 6px;
-    padding: 6px 2px;
-  }
-
-  .country-intro h2 {
-    font-size: 26px;
-    max-width: none;
-  }
-
   .country-summary {
     align-items: start;
     gap: 12px;
@@ -2311,10 +2229,6 @@ details[open] > summary > .disclosure-icon {
 
   .side-panel { --panel-padding: 12px; }
 
-  .country-context > .country-intro + .country-search {
-    order: -1;
-  }
-
   .share-dialog .dialog-actions {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2331,11 +2245,6 @@ details[open] > summary > .disclosure-icon {
   .country-summary-flag {
     height: 45px;
     width: 60px;
-  }
-
-  .presentation-caption {
-    bottom: 24px;
-    right: 16px;
   }
 
   .ocean-label-layer {
@@ -2594,7 +2503,6 @@ details[open] > summary > .disclosure-icon {
 
   .map-change-border-before,
   .map-change-border-after,
-  .selected-country-tint,
   .selected-country-boundary-highlight {
     transition-duration: 140ms;
   }
@@ -2607,9 +2515,7 @@ details[open] > summary > .disclosure-icon {
   .topbar-menu[open] .topbar-menu-popover,
   .workflow-step,
   .tool-card,
-  .selected-country-tint,
-  .selected-country-aura,
-  .selected-country-outline,
+  .selected-country-boundary-highlight,
   .transfer-confirmation {
     animation: none !important;
   }

@@ -1,7 +1,7 @@
 import { geoNaturalEarth1, geoPath, type GeoProjection } from "d3-geo";
 import type { Geometry } from "geojson";
 import type { FittedCountryLabel } from "./labelLayout";
-import { removePolygonalGeometryHoles, simplifyPolygonalGeometry } from "./geometrySimplify";
+import { simplifyPolygonalGeometry } from "./geometrySimplify";
 import { mapInBatches } from "./mapWork";
 import type { MapData } from "./types";
 
@@ -64,7 +64,11 @@ export async function prepareMapRendering(
       bounds[1][1] = Math.max(bounds[1][1], regionBounds[1][1]);
     }
 
-    const topologyGeometry = removePolygonalGeometryHoles(geometry);
+    // Jobs contain single polygons. The base map is immutable, so its outer
+    // ring can back the topology view. Edited regions get separate geometry.
+    const topologyGeometry = geometry.type === "Polygon" && geometry.coordinates.length > 1
+      ? { ...geometry, coordinates: geometry.coordinates.slice(0, 1) }
+      : geometry;
     const renderGeometry = simplifyPolygonalGeometry(topologyGeometry, simplifyTolerance);
     if (polygonIndex === null) {
       topologyGeometryById.set(regionId, topologyGeometry);

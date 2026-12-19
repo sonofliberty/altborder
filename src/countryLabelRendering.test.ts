@@ -17,7 +17,9 @@ describe("country label rendering", () => {
   });
 
   it("keeps country label visibility independent from selected country state", () => {
-    expect(appSource).not.toContain("label.id === selectedEntityId");
+    const layout = appSource.slice(appSource.indexOf("const countryLabels = useMemo"), appSource.indexOf("const focusTransferLabels"));
+    expect(layout).not.toContain("selectedEntityId");
+    expect(appSource).toContain("data-selected={!isPresenting && label.id === selectedEntityId");
     expect(appSource).not.toContain("priority: label.priority +");
     expect(appSource).toContain("}, [countryLabelLayouts, logicalViewportBounds, mapViewScale, settledZoom]);");
   });
@@ -40,16 +42,11 @@ describe("country underlay rendering", () => {
     expect(appSource).toContain('fillRule="evenodd"');
   });
 
-  it("renders a selected country overlay from the projected country underlay", () => {
-    expect(appSource).toContain("selectedCountryOverlayElement");
-    expect(appSource).toContain('className="selected-country-overlay"');
-    expect(appSource).toContain("data-entity-id={selectedEntityId}");
-    expect(appSource).toContain('className="selected-country-tint"');
-    expect(appSource).toContain('className="selected-country-aura selected-country-aura-outer"');
-    expect(appSource).toContain('className="selected-country-aura selected-country-aura-inner"');
-    expect(appSource).toContain('className="selected-country-outline"');
-    expect(appSource).not.toContain("selected-country-outline-halo");
-    expect(appSource).toContain("style={{ color: selectedEntity?.color ?? customCountryAccentColor }}");
+  it("clips the glow to the selected land and keeps region feedback above the border", () => {
+    expect(appSource).toContain("clipMapThemePolygonPath(underlay.pathData, renderViewportBounds)");
+    expect(appSource).toContain('<path d={selectedLandPath} clipRule="evenodd" />');
+    expect(appSource).toMatch(/<g clipPath=.*selectionClipId.*>\s*<path\s+className="selected-country-glow"/);
+    expect(appSource).toMatch(/selected-country-keyline[\s\S]+selected-country-outline[\s\S]+selected-region-overlays/);
   });
 
   it("keeps added land separate from the original region geometry", () => {
@@ -77,7 +74,7 @@ describe("country underlay rendering", () => {
     );
     expect(appSource).toContain('getProjectedPathOptions(false, entityId === "RUS")');
     expect(appSource).toContain("getProjectedPathOptions(false, true)");
-    expect(appSource).toContain("combineProjectedPathData(");
+    expect(appSource).toContain("geometryToSvgPath(region, projection, getProjectedPathOptions(false, true))");
   });
 
   it("fills overlapping country parts while keeping uncovered holes and outside land excluded", async () => {

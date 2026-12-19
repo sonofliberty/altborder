@@ -11,17 +11,17 @@ colors:
   editor-muted: "#a8b0ad"
   editor-subtle: "#909c99"
   editor-app-bg: "#111b20"
-  editor-surface: "#172126"
-  editor-surface-elevated: "#1e2b30"
-  editor-surface-muted: "#253338"
-  editor-border: "#314047"
-  editor-border-strong: "#485951"
+  editor-surface: "#19232b"
+  editor-surface-elevated: "#202e38"
+  editor-surface-muted: "#2b3a44"
+  editor-border: "#36444e"
+  editor-border-strong: "#53616a"
   editor-input-border: "#697b73"
-  editor-primary: "#c8ac73"
-  editor-primary-hover: "#e0c48a"
-  editor-primary-soft: "#34352c"
-  editor-primary-ink: "#1b211f"
-  editor-focus: "#e0c48a"
+  editor-primary: "#e7c384"
+  editor-primary-hover: "#f3d69f"
+  editor-primary-soft: "#39372c"
+  editor-primary-ink: "#211d14"
+  editor-focus: "#f3d69f"
   editor-danger-bg: "#38282a"
   editor-danger-border: "#805052"
   editor-danger-text: "#f0b1ad"
@@ -52,13 +52,13 @@ colors:
   map-hoi4-ocean-label: "#c1c9d6"
   map-hoi4-ocean-label-outline: "#29364a"
   map-hoi4-graticule: "#9aafc8"
-  map-hoi4-region-label: "#e5e5de"
+  map-hoi4-region-label: "#fff1d2"
   map-hoi4-region-label-outline: "#222d30"
   map-hoi4-country-olive: "#777c6b"
-  map-hoi4-country-blue: "#53779b"
-  map-hoi4-country-rose: "#99738b"
+  map-hoi4-country-blue: "#456b8d"
+  map-hoi4-country-rose: "#88667b"
   map-hoi4-country-sand: "#a99b66"
-  map-hoi4-country-green: "#52755a"
+  map-hoi4-country-green: "#46674e"
   map-hoi4-country-violet: "#766f84"
   map-hoi4-country-clay: "#a07d6d"
   map-hoi4-country-gray: "#929da5"
@@ -86,7 +86,7 @@ typography:
   map-country:
     fontFamily: "\"Barlow Map\", sans-serif"
     fontWeight: 600
-    letterSpacing: "0.035em"
+    letterSpacing: "0.055em"
   map-eu4-country:
     fontFamily: "\"Cinzel Map\", serif"
     fontWeight: 500
@@ -109,7 +109,7 @@ typography:
     fontWeight: 400
     lineHeight: 1.2
   editor-headline:
-    fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif"
+    fontFamily: "Barlow Map, system-ui, sans-serif"
     fontSize: "22px"
     fontWeight: 600
     lineHeight: 1.2
@@ -132,29 +132,29 @@ typography:
   editor-input-mobile:
     fontSize: "16px"
   editor-label:
-    fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif"
+    fontFamily: "Barlow Map, system-ui, sans-serif"
     fontSize: "12px"
     fontWeight: 650
   editor-hint:
-    fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif"
+    fontFamily: "Barlow Map, system-ui, sans-serif"
     fontSize: "12px"
     fontWeight: 400
     lineHeight: 1.5
   editor-tool-heading:
-    fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif"
+    fontFamily: "Barlow Map, system-ui, sans-serif"
     fontSize: "15px"
     fontWeight: 600
     lineHeight: 1.4
   editor-status:
-    fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif"
+    fontFamily: "Barlow Map, system-ui, sans-serif"
     fontSize: "13px"
     fontWeight: 400
 rounded:
   brand-favicon: "13px"
   flat: "0px"
   map-overlay: "6px"
-  hud-panel: "10px"
-  hud-sheet: "14px"
+  hud-panel: "5px"
+  hud-sheet: "5px"
   theme-option: "3px"
   control: "4px"
   card: "8px"
@@ -209,11 +209,11 @@ components:
     padding: "0px"
   editor-mode-tab:
     textColor: "{colors.editor-text}"
-    rounded: "{rounded.flat}"
+    rounded: "{rounded.control}"
     padding: "0px 8px"
     height: "48px"
   editor-mode-tab-active:
-    backgroundColor: "transparent"
+    backgroundColor: "{colors.editor-primary-soft}"
     textColor: "{colors.editor-primary-hover}"
   editor-hud-panel:
     backgroundColor: "{colors.editor-surface}"
@@ -221,7 +221,7 @@ components:
     width: "326px"
   editor-hud-sheet:
     backgroundColor: "{colors.editor-surface}"
-    rounded: "14px 14px 0px 0px"
+    rounded: "5px 5px 0px 0px"
     width: "100%"
   editor-action-footer:
     backgroundColor: "{colors.editor-surface}"
@@ -277,9 +277,9 @@ components:
 
 **Creative North Star: "Two political maps, one editor"**
 
-HOI4 uses dark blue water, muted country colors, strong terrain relief, thin borders, and outlined Barlow names. EU4 uses brighter political colors, pale coastal water, fine borders, subtle relief, and spaced Cinzel names. These are original AltBorder styles informed by the two games. HOI4 is the default theme.
+HOI4 uses dark blue water, muted country colors, subdued relief, solid country borders, dashed regional borders, and outlined Barlow names. EU4 uses brighter political colors, pale coastal water, fine borders, subtle relief, and spaced Cinzel names. These are original AltBorder styles informed by the two games. HOI4 is the default theme.
 
-The editor uses dark surfaces, warm gold actions, sans-serif headings, and compact controls. Country tools float over the desktop map and form a collapsible bottom sheet on phones. Flat mode tabs and a fixed action footer keep the active task clear. The map combines SVG geometry with projected raster layers. A theme changes the map appearance. Country ownership, geometry, names, and explicit colors stay intact.
+The editor uses dark surfaces, warm gold actions, sans-serif headings, and compact controls. Country tools float over the desktop map and form a collapsible bottom sheet on phones. The Field B2 mode dock and a fixed action footer keep the active task clear. The map combines SVG geometry with projected raster layers. A theme changes the map appearance. Country ownership, geometry, names, and explicit colors stay intact.
 
 The approved Own World logo uses a flowing flag with two invented territories and custom title-case AltBorder lettering. Orange and cream identify the app on its dark header. The logo has its own palette; map themes and editor controls retain their existing colors.
 
@@ -287,14 +287,14 @@ The approved Own World logo uses a flowing flag with two invented territories an
 
 - A flowing two-territory flag and custom title-case AltBorder lettering.
 - Two distinct map palettes with thin country borders.
-- Strong HOI4 relief and subtle EU4 relief over live country fills.
+- Subdued HOI4 relief and subtle EU4 relief over live country fills.
 - Uppercase Barlow or Cinzel country names without map flags.
 - Dark country tools with warm gold actions and a two-choice map theme control.
 - A full-width map, a floating country panel, and a phone bottom sheet with visible primary actions.
 
 ## Colors
 
-The HOI4 palette is muted and dark. The EU4 palette is brighter, with clear political colors. The editor uses dark green-gray surfaces and warm gold controls. The frontmatter contains the exact color values.
+The HOI4 palette is muted and dark. The EU4 palette is brighter, with clear political colors. The editor uses dark blue-gray surfaces and warm gold controls. The frontmatter contains the exact color values.
 
 ### Brand artwork
 
@@ -332,7 +332,7 @@ The six `map-country-*` colors remain the canonical base-state palette in `src/m
 
 ## Typography
 
-**HOI4 map font:** Self-hosted Barlow Semibold, registered as Barlow Map, with a sans-serif fallback. Country names use uppercase letters, weight (600), and spacing (0.035em). Their pale outline is (0.075em).
+**HOI4 map font:** Self-hosted Barlow Semibold, registered as Barlow Map, with a sans-serif fallback. Country names use uppercase letters, weight (600), and spacing (0.055em). Their pale outline is (0.09em).
 
 **EU4 map font:** Self-hosted Cinzel Medium, registered as Cinzel Map, with a serif fallback. Country names use uppercase letters, weight (500), and spacing (0.075em). Their pale outline is (0.025em).
 
@@ -340,7 +340,7 @@ Country label size and position depend on the available country area. The fittin
 
 **Ocean names:** Use the current theme font at (9px), in normal style. HOI4 uses spacing (0.16em) and an outline (0.13em). EU4 uses spacing (0.19em) and an outline (0.065em). Keep full fill opacity. Ocean names are hidden on narrow screens.
 
-**Editor font:** Use the existing system sans-serif stack for controls, scenario titles, country headings, and tool text. The logo lettering is supplied as SVG paths and needs no font. The atlas serif remains in supporting presentation text outside the country HUD. Region labels retain the editor sans-serif and use theme ink and outline colors. The base Trebuchet country font is a legacy CSS fallback, not the font for either active theme.
+**Editor font:** Use Barlow Map with a system fallback for the header, country tools, theme switch and map controls. The logo lettering is supplied as SVG paths and needs no font. The atlas serif remains in supporting presentation text outside the country HUD. HOI4 region names use Barlow Map. During transfer, show 11px region names for the source country. After selection, show only selected region names at 14px. The base Trebuchet country font is a legacy CSS fallback, not the font for either active theme.
 
 ### Editor hierarchy
 
@@ -358,9 +358,9 @@ Country label size and position depend on the available country area. The fittin
 
 The complete header logo is (166px) wide. At widths up to (767px), it is (150px); at widths up to (380px), it is (138px). Keep `height: auto` and the original aspect ratio. These width rules apply independently of the country-panel layout.
 
-The map fills the workspace below a desktop header (64px). Country tools form a floating panel (326px wide), placed (24px) from the right and (76px) from the workspace top. The panel height follows its content, with a maximum of `calc(100% - 100px)`. The country heading and mode tabs stay above a scrollable tool body. Transfer and ready Divide actions stay in a separate, non-shrinking footer. Body padding is (20px); body groups use gaps of (18px) or (20px).
+The map fills the workspace below a desktop header (64px). Country tools form a floating panel (326px wide), placed (24px) from the right and (24px) from the workspace top. The panel height follows its content, with a maximum of `calc(100% - 48px)`. The country heading stays above a scrollable tool body. Transfer and ready Divide actions stay in a separate, non-shrinking footer. Body padding is (20px); body groups use gaps of (18px) or (20px).
 
-Country search sits at the map's top left with offsets (24px), width (250px), and minimum height (44px). Map guidance starts to its right at (294px). Theme controls sit at the lower left with offsets (24px). Zoom controls sit (24px) above the lower edge and (374px) from the right, clear of the country panel. Country and region focus account for the panel width so the selected land fits in the visible map. Present map removes the editing panel and search, and moves zoom controls to the right edge.
+At widths of 1101px and above, country search sits in the header and map guidance starts at the top left. On narrower screens, search sits on the map. Theme controls sit at the lower left with offsets (24px). Zoom controls sit (24px) above the lower edge and (374px) from the right, clear of the country panel. Country and region focus account for the panel width so the selected land fits in the visible map. Present map removes the editing panel and search, and moves zoom controls to the right edge.
 
 Use the bottom-sheet layout at widths up to (767px) with height from (501px), or at any width up to (539px). Portrait tablets from (768px) retain a floating panel and a full-height map. At widths from (768px) to (1100px), map guidance moves below country search and the decorative theme label is hidden.
 
@@ -392,7 +392,7 @@ Country names fit within their country geometry. The label layout checks several
 
 ## Elevation & Depth
 
-Projected raster layers add geographic texture. The ocean raster sits below country fills, at opacity (0.6) for HOI4 and (0.17) for EU4. Theme land rasters sit above country fills and are clipped to the current land paths. HOI4 carries strong shaded relief; EU4 carries subtle relief. Raster alpha is part of the prepared assets. Political colors are not baked into the textures.
+Projected raster layers add geographic texture. The ocean raster sits below country fills, at opacity (0.42) for HOI4 and (0.17) for EU4. Theme land rasters sit above country fills and are clipped to the current land paths. HOI4 uses a land layer opacity of 0.4; EU4 carries subtle relief. Raster alpha is part of the prepared assets. Political colors are not baked into the textures.
 
 EU4 adds three pale coastal shelf strokes below the country fills. Their maximum outer, middle, and inner widths are (18px), (10px), and (4px), with opacity (0.08), (0.12), and (0.18). Multiply these widths by the camera zoom times the canvas scale, divided by (2.4), bounded from (0.15) to (1). This keeps small islands clear in world views and retains the full shelf width in regional views. The graticule keeps width (0.6px), with opacity (0.035) for HOI4 and (0.07) for EU4. Country outlines and selection feedback stay above the land texture. Transfer color sweeps sit below the terrain so land detail remains visible throughout the change.
 
@@ -410,7 +410,7 @@ During zoom and pan, move the cached map with a CSS transform. Refresh projected
 
 The brand flag has a flowing outline and a curved border between two territories. Keep its smooth SVG paths and flat fills. The favicon places the flag on a forest square with a (64px) viewBox and corners (13px).
 
-Country shapes come from the map geometry. Borders use rounded joins and non-scaling strokes. Country border width is (0.95px) for HOI4 and (0.8px) for EU4. Both themes use a coastline width of (0.6px). Theme CSS overrides the legacy country-width presentation attribute; do not restore its heavier zoom-based border as the active theme rule.
+Country shapes come from the map geometry. Borders use rounded joins and non-scaling strokes. Country border width is (1.45px) for HOI4 and (0.8px) for EU4. Both themes use a coastline width of (0.6px). Theme CSS overrides the legacy country-width presentation attribute; do not restore its heavier zoom-based border as the active theme rule.
 
 The editor keeps small control corners, larger tool-card corners, and near-square flag frames. The floating panel uses `hud-panel` corners; the phone sheet uses `hud-sheet` corners on its top edge only. Map search, map guidance, and zoom controls use `map-overlay` corners. Mode tabs and the region selection disclosure are flat. The frontmatter records these radii. Do not apply card corners to map geometry.
 
@@ -434,18 +434,18 @@ Country outlines remain stronger than region outlines. Region detail increases a
 
 | Theme | Below 2.4 | 2.4 to below 5.5 | From 5.5 |
 | --- | --- | --- | --- |
-| HOI4 | 0.35px, opacity 0.1 | 0.35px, opacity 0.19 | 0.45px, opacity 0.3 |
+| HOI4 | 0.35px, opacity 0.1 | 0.65px, opacity 0.32 | 0.8px, opacity 0.45 |
 | EU4 | 0.4px, opacity 0.16 | 0.4px, opacity 0.34 | 0.5px, opacity 0.53 |
 
-Active region borders use width (0.6px) and opacity (0.7) in both themes. Country labels contain no flags. Ocean labels retain full opacity where visible. Theme land and sea textures move with the existing zoom group; they do not change hit areas or country geometry.
+At close and detail scales, HOI4 uses 5px dashes with 2px gaps. Active region borders use the same dashes at 1px in HOI4 and a solid 0.6px stroke in EU4. Both use opacity 0.7. HOI4 marks selected regions with a continuous 2.4px gold outline (#ffe492) and gold fill (#efc963 at 53% opacity). Country labels contain no flags. Ocean labels retain full opacity where visible. Theme land and sea textures move with the existing zoom group; they do not change hit areas or country geometry.
 
 Use an alpha mask bounded by the prepared viewport for land textures. Paint each current country path separately with its even-odd fill rule. This preserves overlapping land and holes without the browser combining all country paths into one clip during zoom.
 
 ### Map theme control
 
-A fieldset named Map theme contains native radio inputs for HOI4 and EU4. Keep one radio group, its visible label, full theme-name tooltips and accessible descriptions, and keyboard focus. The selected option uses editor gold and dark text; hover uses the brighter gold. Other options use editor text and gain a muted surface with a gold border on hover.
+A fieldset named Map theme contains native radio inputs for HOI4 and EU4. Keep one radio group, its accessible legend, full theme-name tooltips and accessible descriptions, and keyboard focus. The selected option uses editor gold and dark text; hover uses the brighter gold. Other options use editor text and gain a muted surface with a gold border on hover.
 
-The fieldset has a thin editor border, corners (4px), and padding (3px 3px 3px 12px). Options have corners (3px), minimum width (50px), padding (0px 10px), and a minimum control height of (44px) at every viewport size. Focus uses an outline (3px) with offset (2px). Forced-colors mode marks the checked radio with a Highlight border and inset outline. Keyboard focus replaces that inset outline with a distinct outer Highlight outline, keeping the selected border visible.
+Hide the decorative label on phones, tablets and when the mode dock is visible. The fieldset has a thin editor border, corners (4px), and padding (3px 3px 3px 12px). Options have corners (3px), minimum width (50px), padding (0px 10px), and a minimum control height of (44px) at every viewport size. Focus uses an outline (3px) with offset (2px). Forced-colors mode marks the checked radio with a Highlight border and inset outline. Keyboard focus replaces that inset outline with a distinct outer Highlight outline, keeping the selected border visible.
 
 Selecting a theme changes the map immediately. Editable scenarios record that choice in Undo history. A shared-map viewer can change the display without entering edit mode. Sharing includes the selected theme through the existing scenario format.
 
@@ -455,15 +455,15 @@ Standard buttons use elevated dark surfaces and a visible border. Primary button
 
 ### Editor inputs
 
-Inputs use the elevated editor surface, a visible input border, and padding (7px 9px). Hover and focus change the border to gold. Placeholder text uses the subtle editor text color. Global country search uses the base editor surface, no visible resting border, a leading search icon, and space for a trailing clear action. Search results retain the existing keyboard selection and focus states.
+Inputs use the elevated editor surface, a visible input border, and padding (7px 9px). Hover and focus change the border to gold. Placeholder text uses the subtle editor text color. Global country search uses #10171c in the header and the base editor surface on the map, no visible resting border, a leading search icon, and space for a trailing clear action. Search results retain the existing keyboard selection and focus states.
 
 ### Editor mode navigation
 
-Four flat tabs sit directly on the panel surface above a thin divider. They have no separate filled container. The active mode has a gold bottom mark and brighter gold text. Desktop tabs have minimum height (48px); phone tabs use (44px). Hover and focus retain the existing control feedback. This appearance stays separate from country fills.
+At 1024px wide and 540px high or larger, place the four mode tabs in a dock 24px above the bottom edge. Use 15px icon labels and a minimum height of 42px. Stack the zoom controls vertically. Smaller panels keep the tabs inside the panel. Phones show icons above 13px labels at the top of the sheet with 52px targets. Mark the active tab with a soft gold fill, a 1px inset gold border and bright gold text.
 
 ### Editor cards and country markers
 
-Tool cards, including the Merge selection card, retain an elevated surface, a thin border, and padding (12px). Transfer and Divide use the main panel surface with spacing and dividers between groups. Country flags are compact beside the heading; desktop metadata sits below the name. Country swatches remain in appearance controls; the small desktop summary swatch is hidden.
+Tool cards, including the Merge selection card, retain an elevated surface, a thin border, and padding (12px). Transfer and Divide use the main panel surface with spacing and dividers between groups. Desktop country flags measure 42 × 29px beside the heading; desktop metadata sits below the name. Country swatches remain in appearance controls; the small desktop summary swatch is hidden.
 
 ### Transfer workflow
 
@@ -503,7 +503,7 @@ Rapid transfers keep earlier destination colors below the latest sweep, in trans
 - Do keep brand colors within brand artwork.
 - Do use the selected theme for default country display colors.
 - Do keep the six-color canonical baseline for state and shared-link compatibility.
-- Do keep country borders thin: HOI4 (0.95px) and EU4 (0.8px).
+- Do keep country borders thin: HOI4 (1.45px) and EU4 (0.8px).
 - Do preserve explicit country color values when themes change or scenarios load.
 - Do show more region detail as the user zooms in.
 - Do keep ocean labels at full opacity where they are visible.

@@ -25,7 +25,7 @@ export function geometryToSvgPath(
   projection: GeoProjection,
   options?: ProjectedPathOptions,
 ): string {
-  return projectGeometryToPathData(geometry, projection, options)?.pathData ?? "";
+  return projectGeometryFillToPathData(geometry, projection, options)?.pathData ?? "";
 }
 
 export function projectedGeometryBounds(geometry: Geometry, projection: GeoProjection): ProjectedBounds | null {
@@ -39,7 +39,10 @@ export function projectedGeometryBounds(geometry: Geometry, projection: GeoProje
 
   for (const polygon of polygons) {
     for (const ring of polygon) {
-      for (const position of ring) {
+      const length = ring.length - Number(hasDuplicateClosingPosition(ring));
+      if (length < 3) continue;
+      for (let i = 0; i < length; i++) {
+        const position = ring[i];
         const point = projection([position[0], position[1]]);
         if (!point || !Number.isFinite(point[0]) || !Number.isFinite(point[1])) continue;
         minX = Math.min(minX, point[0]);
@@ -61,29 +64,45 @@ export function projectGeometryToPathData(
   const projectedStroke = projectGeometryToStrokePathData(geometry, projection, options);
   if (!projectedStroke.bounds) return null;
 
-  if (geometry.type === "LineString" || geometry.type === "MultiLineString") {
-    return projectedStroke.pathData
-      ? {
-          pathData: projectedStroke.pathData,
-          strokePathData: projectedStroke.pathData,
-          bounds: projectedStroke.bounds,
-        }
-      : null;
-  }
+  const pathData = geometry.type === "LineString" || geometry.type === "MultiLineString" || options.preferManualFill
+    ? projectedStroke.pathData
+    : projectFill(geometry, projection, options, projectedStroke.bounds, projectedStroke.pathData)?.pathData;
+  if (!pathData) return null;
 
-  if (options.preferManualFill) {
-    return projectedStroke.pathData
-      ? {
-          pathData: projectedStroke.pathData,
-          strokePathData: projectedStroke.pathData,
-          bounds: projectedStroke.bounds,
-        }
-      : null;
-  }
+  return {
+    pathData,
+    strokePathData: projectedStroke.pathData || pathData,
+    bounds: projectedStroke.bounds,
+  };
+}
 
+type ProjectedFill = { pathData: string; fillBounds?: ProjectedBounds };
+
+/** Country fills only need a manual stroke when the clipped D3 path crosses a seam. */
+export function projectGeometryFillToPathData(
+  geometry: Geometry,
+  projection: GeoProjection,
+  options: ProjectedPathOptions = {},
+): (ProjectedFill & { bounds: ProjectedBounds }) | null {
+  if (options.preferManualFill || (geometry.type !== "Polygon" && geometry.type !== "MultiPolygon")) {
+    return projectGeometryToPathData(geometry, projection, options);
+  }
+  const bounds = projectedGeometryBounds(geometry, projection);
+  if (!bounds) return null;
+  const fill = projectFill(geometry, projection, options, bounds);
+  return fill ? { ...fill, bounds } : null;
+}
+
+function projectFill(
+  geometry: Geometry,
+  projection: GeoProjection,
+  options: ProjectedPathOptions,
+  bounds: ProjectedBounds,
+  strokePathData?: string,
+): ProjectedFill | null {
   // The fill check needs D3's clipped bounds. Collect them while D3 writes
   // the path instead of streaming and resampling the same polygon twice.
-  const d3Bounds: [[number, number], [number, number]] = [[Infinity, Infinity], [-Infinity, -Infinity]];
+  const d3Bounds = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
   // Match D3's path rounding so the seam check sees the coordinates that
   // will actually be drawn, without parsing the completed SVG string.
   const digits = Math.floor(options.coordinatePrecision ?? 3);
@@ -96,10 +115,10 @@ export function projectGeometryToPathData(
   const fillProjection = options.preferD3Fill ? projection : {
     stream: (sink: GeoStream) => projection.stream({
       point: (x, y) => {
-        if (x < d3Bounds[0][0]) d3Bounds[0][0] = x;
-        if (y < d3Bounds[0][1]) d3Bounds[0][1] = y;
-        if (x > d3Bounds[1][0]) d3Bounds[1][0] = x;
-        if (y > d3Bounds[1][1]) d3Bounds[1][1] = y;
+        if (x < d3Bounds.minX) d3Bounds.minX = x;
+        if (y < d3Bounds.minY) d3Bounds.minY = y;
+        if (x > d3Bounds.maxX) d3Bounds.maxX = x;
+        if (y > d3Bounds.maxY) d3Bounds.maxY = y;
         if (inLine && fillArtifactCount < 2) {
           const point: [number, number] = roundFactor
             ? [Math.round(x * roundFactor) / roundFactor, Math.round(y * roundFactor) / roundFactor]
@@ -133,18 +152,12 @@ export function projectGeometryToPathData(
 
   const d3PathData = pathGenerator(geometry);
   if (!d3PathData) return null;
-  const pathData =
-    !options.preferD3Fill &&
-    shouldUseManualFillPath(fillArtifactCount, d3Bounds, projectedStroke.bounds)
-      ? projectedStroke.pathData
-      : d3PathData;
-  if (!pathData) return null;
-
-  return {
-    pathData,
-    strokePathData: projectedStroke.pathData || pathData,
-    bounds: projectedStroke.bounds,
-  };
+  if (options.preferD3Fill) return { pathData: d3PathData };
+  if (shouldUseManualFillPath(fillArtifactCount, d3Bounds, bounds)) {
+    const pathData = strokePathData ?? projectGeometryToStrokePathData(geometry, projection, options).pathData;
+    return pathData ? { pathData, fillBounds: bounds } : null;
+  }
+  return { pathData: d3PathData, fillBounds: d3Bounds };
 }
 
 /** Project border linework without generating a fill that will be discarded. */
@@ -458,15 +471,10 @@ function crossesLikelyProjectedClosureArtifact(
 
 function shouldUseManualFillPath(
   fillArtifactCount: number,
-  d3Bounds: [[number, number], [number, number]],
+  d3Bounds: ProjectedBounds,
   coordinateBounds: ProjectedBounds,
 ): boolean {
-  const d3Area = boundsArea({
-    minX: d3Bounds[0][0],
-    minY: d3Bounds[0][1],
-    maxX: d3Bounds[1][0],
-    maxY: d3Bounds[1][1],
-  });
+  const d3Area = boundsArea(d3Bounds);
   const coordinateArea = boundsArea(coordinateBounds);
   return (
     (coordinateArea > 0 && d3Area / coordinateArea > 12) ||

@@ -9,6 +9,14 @@ import type { MapData, MapThemeId, ScenarioPayload } from "./types";
 const data = applyPoliticalMapPalette(mapDataFixture as unknown as MapData);
 
 describe("map theme display colors", () => {
+  it.each<MapThemeId>(["hoi4", "eu4"])("assigns every bundled country a %s color without relying on the fallback palette", (themeId) => {
+    const colors = MAP_THEMES[themeId].colors;
+    expect(Object.keys(colors).sort()).toEqual(data.countries.map(({ id }) => id).sort());
+    for (const [id, color] of Object.entries(colors)) {
+      expect(color, id).toMatch(/^#[0-9a-f]{6}$/i);
+    }
+  });
+
   it.each<MapThemeId>(["hoi4", "eu4"])("uses the approved %s palette without changing the scenario", (themeId) => {
     const initial = createInitialSnapshot(data);
     const snapshot = setMapTheme(initial, themeId);
@@ -46,6 +54,20 @@ describe("map theme display colors", () => {
       getThemedEntities(input, setMapTheme(createInitialSnapshot(input), themeId)),
     ).map(([id, entity]) => [id, entity.color]));
     expect(colors(reversed)).toEqual(colors(data));
+  });
+
+  it.each<MapThemeId>(["hoi4", "eu4"])("respects adjacent custom colors when %s needs a fallback", (mapTheme) => {
+    const unknown = { id: "XYZ", name: "Unknown", color: "#123456", regionIds: ["a"] };
+    const isolated = { ...data, countries: [unknown], boundaryEdges: [] };
+    const preferred = getThemedEntities(isolated, { entities: { XYZ: unknown }, mapTheme }).XYZ.color;
+    const custom = { id: "custom", name: "Custom", color: preferred, regionIds: ["b"], isCustom: true };
+    const adjacent: MapData = {
+      ...isolated, countries: [unknown, custom],
+      boundaryEdges: [{ ...data.boundaryEdges[0], regionIds: ["a", "b"] }],
+    };
+    const themed = getThemedEntities(adjacent, { entities: { XYZ: unknown, custom }, mapTheme });
+    expect(themed.custom.color).toBe(preferred);
+    expect(themed.XYZ.color).not.toBe(preferred);
   });
 
   it("keeps legacy explicit colors while renamed default countries follow the theme", () => {

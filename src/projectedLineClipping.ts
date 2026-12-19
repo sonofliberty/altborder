@@ -1,3 +1,4 @@
+import { classifyProjectedPath } from "./mapCulling";
 import type { ProjectedBounds } from "./mapZoom";
 
 type ParsedLinePath = {
@@ -9,7 +10,9 @@ type ParsedLinePath = {
 };
 
 const parsedPaths = new Map<string, ParsedLinePath>();
-const maxCachedPaths = 24;
+// A regional view can cross hundreds of short edges. Keep them across pans
+// while the character budget still limits large coastlines and clipped paths.
+const maxCachedPaths = 512;
 const maxCachedCharacters = 6_000_000;
 let cachedCharacters = 0;
 
@@ -19,18 +22,18 @@ export function clipProjectedLinePaths<T extends { pathData: string; bounds: Pro
   viewport: ProjectedBounds,
 ): readonly T[] {
   if (!validBounds(viewport)) return paths;
-  return paths.flatMap((path) => {
-    // Projection bounds precede SVG coordinate rounding. Round outward so
-    // endpoints near a viewport edge still go through the exact clipper.
-    const minX = Math.floor(path.bounds.minX);
-    const minY = Math.floor(path.bounds.minY);
-    const maxX = Math.ceil(path.bounds.maxX);
-    const maxY = Math.ceil(path.bounds.maxY);
-    if (maxX < viewport.minX || minX > viewport.maxX || maxY < viewport.minY || minY > viewport.maxY) return [];
-    if (minX >= viewport.minX && maxX <= viewport.maxX && minY >= viewport.minY && maxY <= viewport.maxY) return [path];
+  const visible: T[] = [];
+  for (const path of paths) {
+    const position = classifyProjectedPath(path.bounds, viewport);
+    if (position === "outside") continue;
+    if (position === "inside") {
+      visible.push(path);
+      continue;
+    }
     const pathData = clipProjectedLinePath(path.pathData, viewport);
-    return pathData ? [pathData === path.pathData ? path : { ...path, pathData }] : [];
-  });
+    if (pathData) visible.push(pathData === path.pathData ? path : { ...path, pathData });
+  }
+  return visible;
 }
 
 /** Clip original M/L/Z edges without adding borders along the viewport. */

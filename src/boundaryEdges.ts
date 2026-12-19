@@ -1,3 +1,4 @@
+import { mapInBatches } from "./mapWork";
 import type { BoundaryEdgeRecord } from "./types";
 
 export type BoundaryEdgeKind = "administrative" | "coastline" | "country" | "hidden";
@@ -5,6 +6,25 @@ export type BoundaryEdgeKind = "administrative" | "coastline" | "country" | "hid
 export type ProjectedBoundaryEdge = Pick<BoundaryEdgeRecord, "id" | "regionIds"> & {
   pathData: string;
 };
+
+/** Base paths depend on the map projection. Ownership only changes their styling. */
+export function createBoundaryProjector<T extends ProjectedBoundaryEdge>(
+  base: readonly BoundaryEdgeRecord[],
+  project: (edge: BoundaryEdgeRecord) => T | null,
+) {
+  let basePaths: T[] | undefined;
+  return async (custom: readonly BoundaryEdgeRecord[], cancelled: () => boolean) => {
+    if (cancelled()) return null;
+    if (!basePaths) {
+      const paths = await mapInBatches(base, project, cancelled);
+      if (!paths || cancelled()) return null;
+      basePaths = paths.filter((path): path is T => path !== null);
+    }
+    if (!custom.length) return basePaths;
+    const paths = await mapInBatches(custom, project, cancelled);
+    return paths ? basePaths.concat(paths.filter((path): path is T => path !== null)) : null;
+  };
+}
 
 export type BatchedBoundaryPaths = {
   administrativePath: string;

@@ -4,7 +4,7 @@ import type { GeoProjection } from "d3-geo";
 import type { FeatureCollection, Geometry } from "geojson";
 import mapDataFixture from "../public/data/map-data.json";
 import { subtractGeoJsonGeometries, unionGeoJsonGeometriesClosingGaps } from "./geometrySplit";
-import { projectGeometryStrokeToPathData, projectGeometryToPathData, projectedGeometryBounds } from "./projectedPath";
+import { projectGeometryFillToPathData, projectGeometryStrokeToPathData, projectGeometryToPathData, projectedGeometryBounds } from "./projectedPath";
 import type { ProjectedPathData } from "./projectedPath";
 import type { MapData } from "./types";
 
@@ -15,6 +15,17 @@ const renderPathOptions = {
 };
 
 describe("projected path layout", () => {
+  it("tracks resampled fill edges beyond the bounds of the original vertices", () => {
+    const geometry: Geometry = {
+      type: "Polygon",
+      coordinates: [[[-50, 50], [50, 50], [50, 20], [-50, 20], [-50, 50]]],
+    };
+    const projection = geoNaturalEarth1();
+    const fill = projectGeometryFillToPathData(geometry, projection)!;
+    expect(fill.fillBounds?.minY).toBeLessThan(fill.bounds.minY);
+    expect(fill.fillBounds?.minY).toBe(geoPath(projection).bounds(geometry)[0][1]);
+  });
+
   it("checks fill closures at the same precision as the rendered path", () => {
     const geometry: Geometry = {
       type: "Polygon",
@@ -30,6 +41,7 @@ describe("projected path layout", () => {
     for (const options of [{}, { coordinatePrecision: 3 }]) {
       const projected = projectGeometryToPathData(geometry, identityProjection, options);
       expect(projected?.pathData).toBe(projected?.strokePathData);
+      expect(projectGeometryFillToPathData(geometry, identityProjection, options)?.pathData).toBe(projected?.pathData);
     }
   });
 
@@ -114,9 +126,13 @@ describe("projected path layout", () => {
     for (const id of ["BRA", "RUS", "USA", "CAN", "JPN", "IDN"]) {
       const geometry = data.baseCountries.find((candidate) => candidate.entityId === id)?.geometry
         ?? getRegionGeometry(data, `${id}-ALL`);
-      expect(projectedGeometryBounds(geometry, projection)).toEqual(
-        projectGeometryToPathData(geometry, projection, renderPathOptions)?.bounds,
-      );
+      const options = { ...renderPathOptions, preferD3Fill: id === "RUS" };
+      const projected = projectGeometryToPathData(geometry, projection, options);
+      expect(projectedGeometryBounds(geometry, projection)).toEqual(projected?.bounds);
+      expect(projectGeometryFillToPathData(geometry, projection, options)).toMatchObject({
+        pathData: projected?.pathData,
+        bounds: projected?.bounds,
+      });
     }
   });
 

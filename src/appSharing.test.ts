@@ -1,3 +1,6 @@
+import { createElement, type ComponentProps } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { EditorSidePanel } from "./EditorSidePanel";
 import { describe, expect, it } from "vitest";
 import appSource from "./App.tsx?raw";
 import panelSource from "./EditorSidePanel.tsx?raw";
@@ -31,6 +34,25 @@ describe("scenario metadata UI", () => {
 });
 
 describe("editor side panel", () => {
+  it("keeps region search and appearance available without editing tools in a shared map", () => {
+    const viewer = {
+      mode: "inspect",
+      readOnly: true,
+      selectedEntity: { id: "NOR", name: "Norway", color: "#123456", regionIds: ["oslo"] },
+      inspectRegionRows: [{ id: "oslo", displayName: "Oslo", type: "Fylke" }],
+      attribution: "Map sources",
+    } as ComponentProps<typeof EditorSidePanel>;
+    const html = renderToStaticMarkup(createElement(EditorSidePanel, viewer));
+    expect(html).toContain("View only");
+    expect(html).toContain("Find a region");
+    expect(html).toContain("Oslo");
+    expect(html).toContain("#123456");
+    expect(html).toContain("Map sources");
+    expect(html).not.toContain('role="tab');
+    expect(html).not.toContain("Upload image");
+    expect(html).not.toContain("Country name");
+  });
+
   it("stays available before a country is selected", () => {
     expect(appSource).toContain("<EditorSidePanel");
     expect(appSource).not.toContain("selectedEntity || inspectFocusedRegion");
@@ -62,7 +84,7 @@ describe("editor side panel", () => {
 
   it("animates mode and country changes without keeping duplicate panels mounted", () => {
     expect(panelSource).toContain('<div key={props.mode} className="panel-mode-content"');
-    expect(panelSource).toContain('role="tabpanel" id="editor-mode-panel"');
+    expect(panelSource).toContain('role={props.readOnly ? undefined : "tabpanel"} id="editor-mode-panel"');
     expect(appSource).toContain("function animateZoomTo(nextZoom: ZoomState, duration = 380)");
     expect(appSource).toContain('window.matchMedia("(prefers-reduced-motion: reduce)").matches');
   });

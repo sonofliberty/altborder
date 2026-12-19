@@ -33,6 +33,17 @@ describe("geometry simplification", () => {
     expect(ring[0]).toEqual(ring[ring.length - 1]);
   });
 
+  it("keeps retained points independent of the input and closing point", () => {
+    const ring = [[0, 0], [1, 0.01], [2, 0], [2, 2], [0, 2], [0, 0]];
+    const simplified = simplifyPolygonalGeometry({ type: "Polygon", coordinates: [ring] }, 0.05);
+    if (simplified.type !== "Polygon") throw new Error("Expected a polygon");
+    const result = simplified.coordinates[0];
+    expect(result).toEqual([[0, 0], [2, 0], [2, 2], [0, 2], [0, 0]]);
+    result[0][0] = 5;
+    expect(ring[0][0]).toBe(0);
+    expect(result[result.length - 1]).toEqual([0, 0]);
+  });
+
   it("reduces heavyweight fallback country geometry used for rendering", () => {
     const data = mapDataFixture as MapData;
     const canada = data.regions.find((region) => region.id === "CAN-ALL");

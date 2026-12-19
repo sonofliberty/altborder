@@ -1,6 +1,7 @@
+import { classifyProjectedPath } from "./mapCulling";
 import type { ProjectedBounds } from "./mapZoom";
 
-export type MapThemeCountryPath = { id: string; pathData: string };
+export type MapThemeCountryPath = { id: string; pathData: string; fillBounds?: ProjectedBounds };
 type Point = readonly [number, number];
 type Ring = { points: readonly Point[]; bounds: ProjectedBounds; pathData: string };
 
@@ -85,6 +86,12 @@ export function clipMapThemeCountryPaths<T extends MapThemeCountryPath>(
   if (!bounds) return countries;
   const viewportKey = `${bounds.minX},${bounds.minY},${bounds.maxX},${bounds.maxY}`;
   return countries.flatMap((country) => {
+    // D3 resamples edges, so use the emitted fill bounds, not the source vertices.
+    if (country.fillBounds) {
+      const position = classifyProjectedPath(country.fillBounds, bounds);
+      if (position === "outside") return [];
+      if (position === "inside") return [country];
+    }
     // Country fills and the terrain mask share these bounded paths. The mask
     // must not parse and clip the same result again on each camera update.
     const clipped = clippedCountryViewports.get(country);

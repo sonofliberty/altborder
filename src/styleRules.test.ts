@@ -28,12 +28,12 @@ describe("map style rules", () => {
     expect(styles).toMatch(/\.selected-region-outline \{[^}]*stroke-width: 1\.2;/);
   });
 
-  it("renders selected countries with a color-matched tint, aura, and crisp outline", () => {
-    expect(styles).toMatch(/\.selected-country-overlay,[^}]*pointer-events: none;/);
-    expect(styles).toMatch(/\.selected-country-tint \{[^}]*fill: currentColor;[^}]*fill-opacity: 0\.09;/);
-    expect(styles).toMatch(/\.selected-country-aura-outer \{[^}]*stroke-opacity: 0\.1;[^}]*stroke-width: 10;/);
-    expect(styles).toMatch(/\.selected-country-aura-inner \{[^}]*stroke-opacity: 0\.24;[^}]*stroke-width: 5;/);
-    expect(styles).toMatch(/\.selected-country-outline \{[^}]*stroke: color-mix\(in srgb, currentColor 76%, #ffffff\);[^}]*stroke-width: 1\.35;/);
+  it("keeps the brass border above a dark stroke and respects reduced motion", () => {
+    expect(styles).toMatch(/\.selected-country-boundary-highlight > path,\s*\.selected-country-glow \{[^}]*vector-effect: non-scaling-stroke;/);
+    expect(styles).toMatch(/\.selected-country-glow \{[^}]*stroke: #ffd480;/);
+    expect(styles).toMatch(/\.selected-country-keyline \{[^}]*stroke-width: 5\.6;/);
+    expect(styles).toMatch(/\.selected-country-outline \{[^}]*stroke: #fff3c6;[^}]*stroke-width: 2\.6;/);
+    expect(styles).toMatch(/prefers-reduced-motion: reduce[\s\S]*\.selected-country-boundary-highlight,[^}]*animation: none/);
   });
 
   it("uses a light label outline without a shadow", () => {

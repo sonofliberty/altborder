@@ -41,7 +41,20 @@
 }
 
 .map[data-map-theme="hoi4"] .map-theme-ocean {
-  opacity: 0.6;
+  opacity: 0.42;
+}
+
+.map[data-map-theme="hoi4"] .map-theme-land {
+  opacity: 0.4;
+}
+
+.map[data-map-theme="hoi4"] .selected-region-tint {
+  fill: rgb(239 201 99 / 53%);
+}
+
+.map[data-map-theme="hoi4"] .selected-region-outline {
+  stroke: #ffe492;
+  stroke-width: 2.4;
 }
 
 .map[data-map-theme="eu4"] .map-theme-ocean {
@@ -71,7 +84,7 @@
 }
 
 .map[data-map-theme="hoi4"] .country-border-line {
-  stroke-width: 0.95;
+  stroke-width: 1.45;
 }
 
 .map[data-map-theme="eu4"] .country-border-line {
@@ -88,12 +101,15 @@
 }
 
 .map[data-map-theme="hoi4"].map-admin-borders-close .administrative-border-line {
-  stroke-opacity: 0.19;
+  stroke-dasharray: 5 2;
+  stroke-opacity: 0.32;
+  stroke-width: 0.65;
 }
 
 .map[data-map-theme="hoi4"].map-admin-borders-detail .administrative-border-line {
-  stroke-opacity: 0.3;
-  stroke-width: 0.45;
+  stroke-dasharray: 5 2;
+  stroke-opacity: 0.45;
+  stroke-width: 0.8;
 }
 
 .map[data-map-theme="eu4"] .administrative-border-line {
@@ -115,16 +131,30 @@
   stroke-width: 0.6;
 }
 
+.map[data-map-theme="hoi4"] .administrative-border-line.administrative-border-active {
+  stroke-dasharray: 5 2;
+  stroke-width: 1;
+}
+
 .map[data-map-theme="hoi4"] .country-label {
   font-weight: 600;
-  letter-spacing: 0.035em;
-  stroke-width: 0.075em;
+  letter-spacing: 0.055em;
+  stroke-width: 0.09em;
 }
 
 .map[data-map-theme="eu4"] .country-label {
   font-weight: 500;
   letter-spacing: 0.075em;
-  stroke-width: 0.025em;
+  stroke-width: 0.065em;
+}
+
+/* Fall back to the theme ink and halo on browsers without contrast-color. */
+@supports (color: contrast-color(white)) {
+  .country-labels .country-label {
+    --ink: contrast-color(var(--country-fill, white));
+    fill: color-mix(in srgb, var(--ink) 90%, var(--color-map-label-outline));
+    stroke: color-mix(in srgb, contrast-color(var(--ink)) 66%, transparent);
+  }
 }
 
 .map[data-map-theme="hoi4"] .ocean-label {
@@ -160,7 +190,8 @@
 }
 
 .map[data-map-theme="hoi4"] .region-labels text {
-  fill: #e5e5de;
+  font-family: "Barlow Map", sans-serif;
+  fill: #fff1d2;
   stroke: #222d30;
   stroke-width: 0.19em;
 }

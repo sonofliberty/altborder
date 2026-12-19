@@ -1,5 +1,39 @@
-import { describe, expect, it } from "vitest";
-import { batchBoundaryPaths, batchBoundaryTransitionPaths, classifyBoundaryEdge } from "./boundaryEdges";
+import { describe, expect, it, vi } from "vitest";
+import { batchBoundaryPaths, batchBoundaryTransitionPaths, classifyBoundaryEdge, createBoundaryProjector } from "./boundaryEdges";
+import type { BoundaryEdgeRecord } from "./types";
+
+describe("boundary projection", () => {
+  const base: BoundaryEdgeRecord = {
+    id: "base",
+    regionIds: ["a", "b"],
+    geometry: { type: "LineString", coordinates: [[0, 0], [1, 1]] },
+  };
+
+  it("reuses base paths and replaces custom paths after edits and undo", async () => {
+    const project = vi.fn((edge: BoundaryEdgeRecord) => ({ ...edge, pathData: edge.id }));
+    const render = createBoundaryProjector([base], project);
+    const initial = await render([], () => false);
+    for (const id of ["cut", "replacement"]) {
+      const paths = await render([{ ...base, id }], () => false);
+      expect(paths?.map((path) => path.id)).toEqual(["base", id]);
+      expect(paths?.[0]).toBe(initial?.[0]);
+    }
+    expect(await render([], () => false)).toEqual(initial);
+    expect(project).toHaveBeenCalledTimes(3);
+  });
+
+  it("discards cancelled batches and skips edges with no drawable path", async () => {
+    let cancelled = false;
+    const render = createBoundaryProjector([base, { ...base, id: "empty" }], (edge) => {
+      if (edge.id === "empty") return null;
+      return { ...edge, pathData: "M0,0L1,1" };
+    });
+    const pending = render([], () => cancelled);
+    cancelled = true;
+    expect(await pending).toBeNull();
+    expect(await render([], () => false)).toHaveLength(1);
+  });
+});
 
 const internalEdge = {
   regionIds: ["left", "right"] as [string, string],

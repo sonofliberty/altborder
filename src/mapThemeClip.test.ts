@@ -72,6 +72,19 @@ describe("viewport-bounded map masks", () => {
     expect(clipMapThemeCountryPaths([contained], viewport)[0]).toBe(contained);
   });
 
+  it("reuses complete fills and clips rounded coordinates at a fractional viewport edge", () => {
+    const country = {
+      id: "land",
+      pathData: "M30,30L50,30L50,50L30,50Z",
+      fillBounds: { minX: 30.004, minY: 30, maxX: 50, maxY: 50 },
+    };
+    expect(clipMapThemeCountryPaths([country], viewport)[0]).toBe(country);
+    expect(clipMapThemeCountryPaths([country], { ...viewport, minX: 51 })).toEqual([]);
+    const [clipped] = clipMapThemeCountryPaths([country], { ...viewport, minX: 30.002 });
+    expect(clipped.pathData).toContain("30.002,30");
+    expect(clipMapThemeCountryPaths([country], viewport)[0]).toBe(country);
+  });
+
   it("preserves contained path precision and formatting without rewriting the country", () => {
     const country = { id: "inside", pathData: "M30.000,30.000L5e1,30.000L50.000,50.000L30.000,50.000Z" };
     expect(clipMapThemeCountryPaths([country], viewport)[0]).toBe(country);

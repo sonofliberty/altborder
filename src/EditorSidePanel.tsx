@@ -21,7 +21,7 @@ import {
   X,
 } from "lucide-react";
 import type { CountrySearchOption } from "./countrySearch";
-import { filterCountryOptions } from "./countrySearch";
+import { countrySearchName, filterCountryOptions } from "./countrySearch";
 import { customCountryAccentColor } from "./colorRuntime";
 import type { CountryEntity, CountryFlag, DivideMethod, EditMode } from "./types";
 import {
@@ -109,27 +109,34 @@ type EditorSidePanelProps = {
 };
 
 export function EditorSidePanel(props: EditorSidePanelProps) {
+  const panelTitle = props.readOnly ? "Country details" : "Country tools";
+  const toggleLabel = props.readOnly
+    ? props.mobileExpanded ? "Hide details" : "Show details"
+    : props.mobileExpanded ? "Hide tools" : "Show tools";
   const panelScrollRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     panelScrollRef.current?.scrollTo({ top: 0 });
   }, [props.mode]);
 
+  const modeTabs = props.readOnly ? null : <PanelNav mode={props.mode} onChangeMode={props.onChangeMode} />;
+
   return (
-    <aside className={`side-panel hud-panel${props.selectedEntity ? " has-country" : ""}`} aria-label="Country editor">
+    <aside className={`side-panel hud-panel${props.selectedEntity ? " has-country" : ""}`} aria-label={props.readOnly ? panelTitle : "Country editor"}>
+      {props.compactLayout && modeTabs}
       <button
         className="mobile-panel-toggle"
-        aria-label={props.mobileExpanded ? "Hide tools to show more map" : "Show tools"}
+        aria-label={props.mobileExpanded ? `${toggleLabel} to show more map` : toggleLabel}
         aria-expanded={props.mobileExpanded}
         aria-controls="editor-panel-content"
         onClick={props.onToggleMobilePanel}
       >
         <span className="mobile-country-title" title={props.selectedEntity?.name}>
           {props.selectedEntity ? <img src={getCountryFlagUrl(getCountryFlag(props.selectedEntity))} alt="" /> : null}
-          <span>{props.selectedEntity?.name || "Country tools"}</span>
+          <span>{props.selectedEntity?.name || panelTitle}</span>
         </span>
         <span className="mobile-panel-toggle-action">
-          {props.mobileExpanded ? "Hide tools" : "Show tools"}
+          {toggleLabel}
           {props.mobileExpanded ? <ChevronDown size={18} /> : <ChevronUp size={18} />}
         </span>
       </button>
@@ -138,28 +145,31 @@ export function EditorSidePanel(props: EditorSidePanelProps) {
           {props.selectedEntity ? (
             <CountrySummary key={props.selectedEntity.id} entity={props.selectedEntity} onClear={() => props.onSelectEntity("")} />
           ) : (
-            <h2>{props.mode === "merge" ? "Merge countries" : "Country tools"}</h2>
+            <h2>{props.mode === "merge" ? "Merge countries" : panelTitle}</h2>
           )}
         </div>
       ) : null}
-      <PanelNav mode={props.mode} readOnly={props.readOnly} onChangeMode={props.onChangeMode} />
+      {props.readOnly ? (
+        <span className="viewer-badge"><Eye size={14} aria-hidden="true" /> View only</span>
+      ) : !props.compactLayout && modeTabs}
 
       <div id="editor-panel-content" className="hud-panel-body" hidden={props.compactLayout && !props.mobileExpanded}>
-        <div className="hud-mode-panel" role="tabpanel" id="editor-mode-panel" aria-labelledby={`editor-mode-${props.mode}`}>
+        <div className="hud-mode-panel" role={props.readOnly ? undefined : "tabpanel"} id="editor-mode-panel" aria-labelledby={props.readOnly ? undefined : `editor-mode-${props.mode}`}>
           <div ref={panelScrollRef} className="panel-scroll">
             <div key={props.mode} className="panel-mode-content">
-          {props.mode === "inspect" ? <InspectPanel {...props} /> : null}
-          {props.mode === "transfer" ? <TransferPanel {...props} /> : null}
-          {props.mode === "divide" ? <DividePanel {...props} /> : null}
-          {props.mode === "merge" ? <MergePanel {...props} /> : null}
-        </div>
-
-        {props.mode === "inspect" ? <details className="panel-about">
-          <summary>About map data <ChevronDown className="disclosure-icon" size={14} aria-hidden="true" /></summary>
-          <p>{props.attribution}</p>
-        </details> : null}
-        </div>
-        <PanelAction {...props} />
+              {props.mode === "inspect" ? <InspectPanel {...props} /> : null}
+              {props.mode === "transfer" ? <TransferPanel {...props} /> : null}
+              {props.mode === "divide" ? <DividePanel {...props} /> : null}
+              {props.mode === "merge" ? <MergePanel {...props} /> : null}
+            </div>
+            {props.mode === "inspect" ? (
+              <details className="panel-about">
+                <summary>About map data <ChevronDown className="disclosure-icon" size={14} aria-hidden="true" /></summary>
+                <p>{props.attribution}</p>
+              </details>
+            ) : null}
+          </div>
+          <PanelAction {...props} />
         </div>
       </div>
     </aside>
@@ -183,13 +193,15 @@ function PanelAction(props: EditorSidePanelProps) {
   const count = props.selectedTransferRegions.length;
   if (props.mode === "transfer") {
     const target = props.transferTargetOptions.find((option) => option.id === props.targetEntityId);
+    const selectionHint = props.brushEnabled ? "Drag across regions to select them." : "Select regions on the map or by name.";
+    const hint = count === 0 ? selectionHint : target ? "You can undo this change." : "Choose a destination country.";
     return (
       <footer className="panel-action">
         {target && count > 0 ? <p className="transfer-route"><span>{props.selectedEntity.name}</span><ChevronRight size={14} aria-hidden="true" /><strong>{target.name}</strong></p> : null}
         <button className="primary wide" disabled={!props.canTransfer} onClick={props.onApplyTransfer}>
-          <span>Transfer {count} {count === 1 ? "region" : "regions"}</span><ChevronRight size={17} aria-hidden="true" />
+          <span>{count === 0 ? "Transfer regions" : `Transfer ${count} ${count === 1 ? "region" : "regions"}`}</span><ChevronRight size={17} aria-hidden="true" />
         </button>
-        <p className="action-hint">{count === 0 ? "Select regions on the map or by name." : !target ? "Choose a destination country." : "You can undo this change."}</p>
+        <p className="action-hint">{hint}</p>
       </footer>
     );
   }
@@ -207,9 +219,11 @@ function PanelAction(props: EditorSidePanelProps) {
 }
 
 function InspectPanel(props: EditorSidePanelProps) {
+  if (!props.selectedEntity) return <p className="country-intro">Select a country or search by name.</p>;
+
   return (
     <>
-      <CountryContext
+      <CountryAppearance
         selectedEntity={props.selectedEntity}
         readOnly={props.readOnly}
         onUpdateEntityName={props.onUpdateEntityName}
@@ -221,52 +235,46 @@ function InspectPanel(props: EditorSidePanelProps) {
         onFinishMetadataEdit={props.onFinishMetadataEdit}
       />
 
-      {props.selectedEntity ? (
-        <section className="context-section">
-          {props.inspectFocusedRegion ? (
-            <RegionSummary title="Selected region" name={props.inspectFocusedRegion.displayName}>
-              <label className="field">
-                <span>Region name</span>
-                <input
-                  value={props.inspectFocusedRegion.displayName}
-                  disabled={props.readOnly}
-                  onChange={(event) => props.onUpdateFocusedRegionName(event.target.value)}
-                  onBlur={props.onFinishMetadataEdit}
-                />
-              </label>
-            </RegionSummary>
-          ) : null}
+      <section className="context-section">
+        {props.inspectFocusedRegion && props.readOnly ? (
+          <p className="region-country-name">{props.inspectFocusedRegion.displayName}</p>
+        ) : props.inspectFocusedRegion ? (
+          <label className="field">
+            <span>Region name</span>
+            <input
+              value={props.inspectFocusedRegion.displayName}
+              onChange={(event) => props.onUpdateFocusedRegionName(event.target.value)}
+              onBlur={props.onFinishMetadataEdit}
+            />
+          </label>
+        ) : null}
 
-          {props.inspectRegionRows.length > 0 ? (
-            <details className="region-browser">
-              <summary>
-                <span>Regions</span>
-                <small>{props.inspectRegionRows.length}</small>
-                <ChevronDown className="disclosure-icon" size={16} aria-hidden="true" />
-              </summary>
-              <RegionList
-                regions={props.inspectRegionRows}
-                focusedRegionId={props.inspectFocusedRegion?.id ?? ""}
-                onSelect={props.onFocusInspectRegion}
-              />
-            </details>
-          ) : (
-            <div className="empty-state">This country has no editable regions.</div>
-          )}
-        </section>
-      ) : null}
+        {props.inspectRegionRows.length > 0 ? (
+          <details className="region-browser">
+            <summary>
+              <span>Regions</span>
+              <small>{props.inspectRegionRows.length}</small>
+              <ChevronDown className="disclosure-icon" size={16} aria-hidden="true" />
+            </summary>
+            <RegionList
+              key={`${props.selectedEntity.id}-${props.readOnly}`}
+              searchable={props.readOnly}
+              regions={props.inspectRegionRows}
+              focusedRegionId={props.inspectFocusedRegion?.id ?? ""}
+              onSelect={props.onFocusInspectRegion}
+            />
+          </details>
+        ) : (
+          <div className="empty-state">This country has no editable regions.</div>
+        )}
+      </section>
     </>
   );
 }
 
 function TransferPanel(props: EditorSidePanelProps) {
   const selectedCount = props.selectedTransferRegions.length;
-  if (!props.selectedEntity) return (
-    <div className="country-intro tool-intro">
-      <h3>Transfer regions</h3>
-      <p>Select the country that owns the regions, or use Find a country.</p>
-    </div>
-  );
+  if (!props.selectedEntity) return <p className="country-intro">Select the country that owns the regions you want to move.</p>;
   const selectedRow = (region: RegionPanelRow) => (
     <div className="transfer-selected-row" key={region.id}>
       <Check size={14} aria-hidden="true" />
@@ -282,10 +290,9 @@ function TransferPanel(props: EditorSidePanelProps) {
           <span aria-live="polite">{selectedCount} selected</span>
         </div>
         <TransferSelectionControls {...props} />
-        {selectedCount === 0 ? <p className="hint">{props.brushEnabled ? "Drag across regions to select them." : "Select regions on the map or from the list below."}</p> : null}
         {selectedCount > 0 && !props.readOnly ? (
           <div className="region-country-action">
-            <p className="region-country-name">{selectedCount === 1 ? props.selectedTransferRegions[0].displayName : `${selectedCount} selected regions`}</p>
+            {selectedCount === 1 ? <p className="region-country-name">{props.selectedTransferRegions[0].displayName}</p> : null}
             <button className="wide" onClick={() => props.onSeparateRegions(props.selectedTransferRegions.map((region) => region.id))}>
               <Split size={16} aria-hidden="true" /> {selectedCount === 1 ? "Make region a country" : `Make ${selectedCount} regions a country`}
             </button>
@@ -307,7 +314,6 @@ function TransferPanel(props: EditorSidePanelProps) {
       {selectedCount > 0 ? (
         <section className="workflow-step transfer-destination">
           <CountrySearchSelect label="Destination country" clearLabel="Clear destination country" value={props.targetEntityId} options={props.transferTargetOptions} onChange={props.onSelectTransferTarget} disabled={props.readOnly} placeholder="Find a country" />
-          <p className="hint">Selected regions will become part of this country.</p>
         </section>
       ) : null}
 
@@ -327,6 +333,8 @@ function TransferSelectionControls(props: EditorSidePanelProps) {
 }
 
 function DividePanel(props: EditorSidePanelProps) {
+  if (!props.selectedEntity) return <p className="country-intro">Select the country you want to divide.</p>;
+
   const previewReady = props.divideCanSwap && !props.divideIsCalculating;
   const instructions = props.divideMethod === "island"
     ? ["Choose an island", "Select the island that will become a new country."]
@@ -337,110 +345,107 @@ function DividePanel(props: EditorSidePanelProps) {
         : ["Place the first point", "Place it just outside the country. The second point goes outside the opposite edge."];
 
   return (
-    <>
-      {!props.selectedEntity ? (
-      <CountryContext
-        selectedEntity={props.selectedEntity}
-        readOnly={props.readOnly}
-        onUpdateEntityName={props.onUpdateEntityName}
-        onUpdateEntityColor={props.onUpdateEntityColor}
-        flagOptions={props.flagOptions}
-        defaultEntityFlag={props.defaultEntityFlag}
-        onUpdateEntityFlag={props.onUpdateEntityFlag}
-        onResetEntityFlag={props.onResetEntityFlag}
-        onFinishMetadataEdit={props.onFinishMetadataEdit}
-        showEditingFields={false}
-      />
+    <div className={`divide-workflow${previewReady ? " is-ready" : ""}`}>
+      <ol className="divide-steps" aria-label="Divide steps">
+        <li className={previewReady ? "complete" : "current"} aria-current={!previewReady ? "step" : undefined}>
+          <span>{previewReady ? <Check size={13} aria-hidden="true" /> : "1"}</span> Set border
+        </li>
+        <li className={previewReady ? "current" : ""} aria-current={previewReady ? "step" : undefined}>
+          <span>2</span> Create country
+        </li>
+      </ol>
+
+      {!previewReady ? (
+        <>
+          <div className="divide-methods" role="group" aria-label="Border method">
+            <button className="compact" aria-pressed={props.divideMethod === "line"} disabled={props.readOnly} onClick={() => props.onChangeDivideMethod("line")}>
+              <MoveUpRight size={16} aria-hidden="true" /> Two points
+            </button>
+            <button className="compact" aria-pressed={props.divideMethod === "draw"} disabled={props.readOnly} onClick={() => props.onChangeDivideMethod("draw")}>
+              <PencilLine size={16} aria-hidden="true" /> Draw
+            </button>
+            <button className="compact" aria-pressed={props.divideMethod === "island"} disabled={props.readOnly} onClick={() => props.onChangeDivideMethod("island")}>
+              <Waves size={16} aria-hidden="true" /> Island
+            </button>
+          </div>
+          {!props.keyboardCutActive && !props.divideIsCalculating ? (
+            <div className="divide-instructions" role="status">
+              <h3>{instructions[0]}</h3>
+              <p>{instructions[1]}</p>
+            </div>
+          ) : null}
+          {props.divideIsCalculating ? <div className="tool-status" role="status">Checking your new border...</div> : null}
+        </>
       ) : null}
 
-      {props.selectedEntity ? (
-        <div className={`divide-workflow${previewReady ? " is-ready" : ""}`}>
-          <ol className="divide-steps" aria-label="Divide steps">
-            <li className={previewReady ? "complete" : "current"} aria-current={!previewReady ? "step" : undefined}>
-              <span>{previewReady ? <Check size={13} aria-hidden="true" /> : "1"}</span> Set border
-            </li>
-            <li className={previewReady ? "current" : ""} aria-current={previewReady ? "step" : undefined}>
-              <span>2</span> Create country
-            </li>
-          </ol>
+      {props.divideError ? <div className="tool-error" role="alert">{props.divideError}</div> : null}
+      {props.divideHasDraft ? (
+        <>
+          {previewReady ? (
+          <>
+            <div className="divide-border-review">
+              <span className="divide-ready" role="status"><Check size={16} aria-hidden="true" /> Border ready</span>
+              <button className="compact quiet-action" disabled={props.readOnly} onClick={props.onClearDivideDraft}>Reset border</button>
+            </div>
+            <label className="field">
+              <span>New country name</span>
+              <input id="divide-country-name" value={props.newCountryName} disabled={props.readOnly} onChange={(event) => props.onChangeNewCountryName(event.target.value)} placeholder="e.g. South Germany" />
+            </label>
+            <div className="divide-side-row">
+              <label className="divide-color-field">
+                <input type="color" aria-label="New country color" value={props.newCountryColor} disabled={props.readOnly} onInput={(event) => props.onChangeNewCountryColor(event.currentTarget.value)} onChange={(event) => props.onChangeNewCountryColor(event.target.value)} />
+                <span>Country color</span>
+              </label>
+              <button className="compact quiet-action" disabled={props.readOnly} onClick={props.onSwapDivideSides}><ArrowLeftRight size={14} aria-hidden="true" /> Switch side</button>
+            </div>
+            <p className="hint divide-side-hint">The highlighted land becomes the new country. Use Switch side to choose the other part.</p>
+          </>
+        ) : null}
+          {!previewReady ? <button className="compact divide-start-over" disabled={props.readOnly} onClick={props.onClearDivideDraft}>
+            <RotateCcw size={14} aria-hidden="true" /> Reset border
+          </button> : null}
+        </>
+      ) : null}
 
-          {!previewReady ? (
+      {!props.readOnly && !previewReady && props.divideMethod !== "island" ? (
+        <details className="keyboard-cut-controls">
+          <summary><Keyboard size={15} aria-hidden="true" /> Keyboard controls <ChevronDown size={14} className="disclosure-icon" aria-hidden="true" /></summary>
+          <button id="keyboard-cut-start" className="compact" onClick={props.onStartKeyboardCut}>
+            {props.keyboardCutActive ? "Restart keyboard border" : "Set border with keyboard"}
+          </button>
+          {props.keyboardCutActive ? (
             <>
-              <div className="divide-methods" role="group" aria-label="Border method">
-                <button className="compact" aria-pressed={props.divideMethod === "line"} disabled={props.readOnly} onClick={() => props.onChangeDivideMethod("line")}>
-                  <MoveUpRight size={16} aria-hidden="true" /> Two points
-                </button>
-                <button className="compact" aria-pressed={props.divideMethod === "draw"} disabled={props.readOnly} onClick={() => props.onChangeDivideMethod("draw")}>
-                  <PencilLine size={16} aria-hidden="true" /> Draw
-                </button>
-                <button className="compact" aria-pressed={props.divideMethod === "island"} disabled={props.readOnly} onClick={() => props.onChangeDivideMethod("island")}>
-                  <Waves size={16} aria-hidden="true" /> Island
-                </button>
+              <p id="keyboard-cut-help" className="hint" role="status">
+                Use arrow keys to move the marker. Hold Shift to move faster. Press Enter to add a point.
+                Add points on both sides of the country, then press F to finish. Backspace removes a point.
+                Escape cancels. {props.keyboardCutPointCount} {props.keyboardCutPointCount === 1 ? "point" : "points"} placed.
+              </p>
+              <div className="switch-row">
+                <button className="compact" disabled={props.keyboardCutPointCount < 2} onClick={props.onFinishKeyboardCut}>Preview border</button>
+                <button className="compact" onClick={props.onCancelKeyboardCut}>Cancel border</button>
               </div>
-              {!props.keyboardCutActive && !props.divideIsCalculating ? (
-                <div className="divide-instructions" role="status">
-                  <h3>{instructions[0]}</h3>
-                  <p>{instructions[1]}</p>
-                </div>
-              ) : null}
-              {props.divideIsCalculating ? <div className="tool-status" role="status">Checking your new border...</div> : null}
             </>
           ) : null}
-
-          {props.divideError ? <div className="tool-error" role="alert">{props.divideError}</div> : null}
-          {props.divideHasDraft ? (
-            <>
-              {previewReady ? (
-              <>
-                <div className="divide-border-review">
-                  <span className="divide-ready" role="status"><Check size={16} aria-hidden="true" /> Border ready</span>
-                  <button className="compact quiet-action" disabled={props.readOnly} onClick={props.onClearDivideDraft}>Reset border</button>
-                </div>
-                <label className="field">
-                  <span>New country name</span>
-                  <input id="divide-country-name" value={props.newCountryName} disabled={props.readOnly} onChange={(event) => props.onChangeNewCountryName(event.target.value)} placeholder="e.g. South Germany" />
-                </label>
-                <div className="divide-side-row">
-                  <label className="divide-color-field">
-                    <input type="color" aria-label="New country color" value={props.newCountryColor} disabled={props.readOnly} onInput={(event) => props.onChangeNewCountryColor(event.currentTarget.value)} onChange={(event) => props.onChangeNewCountryColor(event.target.value)} />
-                    <span>Country color</span>
-                  </label>
-                  <button className="compact quiet-action" disabled={props.readOnly} onClick={props.onSwapDivideSides}><ArrowLeftRight size={14} aria-hidden="true" /> Switch side</button>
-                </div>
-                <p className="hint divide-side-hint">The highlighted land becomes the new country. Use Switch side to choose the other part.</p>
-              </>
-            ) : null}
-              {!previewReady ? <button className="compact divide-start-over" disabled={props.readOnly} onClick={props.onClearDivideDraft}>
-                <RotateCcw size={14} aria-hidden="true" /> Reset border
-              </button> : null}
-            </>
-          ) : null}
-
-          {!props.readOnly && !previewReady && props.divideMethod !== "island" ? (
-            <details className="keyboard-cut-controls">
-              <summary><Keyboard size={15} aria-hidden="true" /> Keyboard controls <ChevronDown size={14} className="disclosure-icon" aria-hidden="true" /></summary>
-              <button id="keyboard-cut-start" className="compact" onClick={props.onStartKeyboardCut}>
-                {props.keyboardCutActive ? "Restart keyboard border" : "Set border with keyboard"}
-              </button>
-              {props.keyboardCutActive ? (
-                <>
-                  <p id="keyboard-cut-help" className="hint" role="status">
-                    Use arrow keys to move the marker. Hold Shift to move faster. Press Enter to add a point.
-                    Add points on both sides of the country, then press F to finish. Backspace removes a point.
-                    Escape cancels. {props.keyboardCutPointCount} {props.keyboardCutPointCount === 1 ? "point" : "points"} placed.
-                  </p>
-                  <div className="switch-row">
-                    <button className="compact" disabled={props.keyboardCutPointCount < 2} onClick={props.onFinishKeyboardCut}>Preview border</button>
-                    <button className="compact" onClick={props.onCancelKeyboardCut}>Cancel border</button>
-                  </div>
-                </>
-              ) : null}
-            </details>
-          ) : null}
-        </div>
+        </details>
       ) : null}
-    </>
+    </div>
   );
+}
+
+function useRegionSearch(regions: RegionPanelRow[]) {
+  const [query, setQuery] = useState("");
+  const matches = useMemo(() => {
+    const needle = query.trim().toLocaleLowerCase();
+    return needle ? regions.filter((region) => region.displayName.toLocaleLowerCase().includes(needle)) : regions;
+  }, [query, regions]);
+
+  const search = (
+    <label className="field">
+      <span>Find a region</span>
+      <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} />
+    </label>
+  );
+  return { matches, search };
 }
 
 function TransferRegionPicker({
@@ -456,22 +461,36 @@ function TransferRegionPicker({
   onToggle: (regionId: string) => void;
   selectionControls: React.ReactNode;
 }) {
-  const [query, setQuery] = useState("");
   const selectedIds = useMemo(() => new Set(selectedRegions.map((region) => region.id)), [selectedRegions]);
-  const matches = useMemo(() => {
-    const needle = query.trim().toLocaleLowerCase();
-    return needle ? regions.filter((region) => region.displayName.toLocaleLowerCase().includes(needle)) : regions;
-  }, [query, regions]);
+  const { matches, search } = useRegionSearch(regions);
 
   return (
-    <details className="region-picker">
-      <summary><span className="region-picker-desktop-label">Choose regions by name</span><span className="region-picker-mobile-label">{selectedRegions.length > 0 ? `${selectedRegions.length} ${selectedRegions.length === 1 ? "region" : "regions"} selected · Edit` : "Choose regions by name"}</span><ChevronDown className="disclosure-icon" size={16} aria-hidden="true" /></summary>
+    <details
+      className="region-picker"
+      onToggle={(event) => {
+        const picker = event.currentTarget;
+        const panel = picker.closest(".panel-scroll");
+        if (picker.open && panel && picker.getBoundingClientRect().bottom > panel.getBoundingClientRect().bottom) {
+          picker.scrollIntoView({ block: "start" });
+        }
+      }}
+    >
+      <summary>
+        <span className="region-picker-desktop-label">Choose regions by name</span>
+        <span className="region-picker-mobile-label">
+          {selectedRegions.length > 0 ? (
+            <>
+              {selectedRegions.length} {selectedRegions.length === 1 ? "region" : "regions"} selected
+              <span className="picker-edit"> · Edit</span>
+              <span className="picker-done"> · Done</span>
+            </>
+          ) : "Choose regions by name"}
+        </span>
+        <ChevronDown className="disclosure-icon" size={16} aria-hidden="true" />
+      </summary>
       <div className="region-picker-body">
         <div className="transfer-picker-methods">{selectionControls}</div>
-        <label className="field">
-          <span>Find a region</span>
-          <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} />
-        </label>
+        {search}
         <div className="region-picker-list" role="group" aria-label="Source regions">
           {matches.length > 0 ? matches.map((region) => (
             <label key={region.id} className="region-picker-row">
@@ -494,7 +513,6 @@ function MergePanel(props: EditorSidePanelProps) {
   return (
     <>
       <section className="context-section country-context">
-        <div className="section-heading">Add countries</div>
         <CountrySearchSelect
           label="Country to add"
           value=""
@@ -502,10 +520,9 @@ function MergePanel(props: EditorSidePanelProps) {
           onChange={props.onAddMergeEntity}
           disabled={props.readOnly}
           placeholder="Search countries"
-          resetAfterChange
         />
         {props.mergeSelectedEntities.length === 0 ? (
-          <p className="hint">Select countries on the map, or search by name.</p>
+          <p className="hint">Or select countries on the map.</p>
         ) : null}
       </section>
 
@@ -548,7 +565,7 @@ function MergePanel(props: EditorSidePanelProps) {
   );
 }
 
-function CountryContext({
+function CountryAppearance({
   selectedEntity,
   readOnly,
   onUpdateEntityName,
@@ -558,9 +575,8 @@ function CountryContext({
   onUpdateEntityFlag,
   onResetEntityFlag,
   onFinishMetadataEdit,
-  showEditingFields = true,
 }: {
-  selectedEntity?: CountryEntity;
+  selectedEntity: CountryEntity;
   readOnly: boolean;
   onUpdateEntityName: (name: string) => void;
   onUpdateEntityColor: (color: string) => void;
@@ -569,66 +585,58 @@ function CountryContext({
   onUpdateEntityFlag: (flag: CountryFlag) => void;
   onResetEntityFlag: () => void;
   onFinishMetadataEdit: () => void;
-  showEditingFields?: boolean;
 }) {
+  const color = selectedEntity.color ?? customCountryAccentColor;
+  const flag = getCountryFlag(selectedEntity);
   return (
-    <section className={`context-section country-context${showEditingFields ? "" : " compact-context-card"}`}>
-      {!selectedEntity ? (
-        <>
-          <div className="country-intro">
-            <h2>{showEditingFields ? "Choose a country" : "Divide a country"}</h2>
-            <p>
-              {showEditingFields
-                ? "Select a country on the map, or use Find a country."
-                : "Select a country to split, or use Find a country."}
-            </p>
+    <details className="country-appearance">
+      <summary>
+        <span>Appearance</span>
+        <small>{readOnly ? "Flag and color" : "Name, color, and flag"}</small>
+        <ChevronDown className="disclosure-icon" size={16} aria-hidden="true" />
+      </summary>
+      <div className="country-edit-fields">
+        {readOnly ? (
+          <div className="viewer-appearance">
+            <img className="flag-preview" src={getCountryFlagUrl(flag)} alt={`${selectedEntity.name} flag`} />
+            <div>
+              <strong>{flag.kind === "custom" ? "Custom flag" : `Flag · ${flag.id.toUpperCase()}`}</strong>
+              <span><span className="country-swatch" style={{ backgroundColor: color }} /> {color}</span>
+            </div>
           </div>
+        ) : (
+          <>
+            <label className="field">
+              <span>Country name</span>
+              <input
+                value={selectedEntity.name}
+                onChange={(event) => onUpdateEntityName(event.target.value)}
+                onBlur={onFinishMetadataEdit}
+              />
+            </label>
 
-        </>
-      ) : null}
+            <label className="field color-field">
+              <span>Color</span>
+              <input
+                type="color"
+                value={color}
+                onInput={(event) => onUpdateEntityColor(event.currentTarget.value)}
+                onChange={(event) => onUpdateEntityColor(event.target.value)}
+                onBlur={onFinishMetadataEdit}
+              />
+            </label>
 
-      {selectedEntity && showEditingFields ? (
-        <details className="country-appearance">
-          <summary>
-            <span>Appearance</span>
-            <small>Edit name, color, and flag</small>
-            <ChevronDown className="disclosure-icon" size={16} aria-hidden="true" />
-          </summary>
-          <div className="country-edit-fields">
-          <label className="field">
-            <span>Country name</span>
-            <input
-              value={selectedEntity.name}
-              disabled={readOnly}
-              onChange={(event) => onUpdateEntityName(event.target.value)}
-              onBlur={onFinishMetadataEdit}
+            <FlagEditor
+              entity={selectedEntity}
+              options={flagOptions}
+              defaultFlag={defaultEntityFlag}
+              onChange={onUpdateEntityFlag}
+              onReset={onResetEntityFlag}
             />
-          </label>
-
-          <label className="field color-field">
-            <span>Color</span>
-            <input
-              type="color"
-              value={selectedEntity.color ?? customCountryAccentColor}
-              disabled={readOnly}
-              onInput={(event) => onUpdateEntityColor(event.currentTarget.value)}
-              onChange={(event) => onUpdateEntityColor(event.target.value)}
-              onBlur={onFinishMetadataEdit}
-            />
-          </label>
-
-          <FlagEditor
-            entity={selectedEntity}
-            options={flagOptions}
-            defaultFlag={defaultEntityFlag}
-            disabled={readOnly}
-            onChange={onUpdateEntityFlag}
-            onReset={onResetEntityFlag}
-          />
-          </div>
-        </details>
-      ) : null}
-    </section>
+          </>
+        )}
+      </div>
+    </details>
   );
 }
 
@@ -660,14 +668,12 @@ function FlagEditor({
   entity,
   options,
   defaultFlag,
-  disabled,
   onChange,
   onReset,
 }: {
   entity: CountryEntity;
   options: FlagOption[];
   defaultFlag: CountryFlag;
-  disabled: boolean;
   onChange: (flag: CountryFlag) => void;
   onReset: () => void;
 }) {
@@ -683,7 +689,7 @@ function FlagEditor({
   useLayoutEffect(() => {
     // Discard pending uploads when their country or flag is no longer current.
     return () => { uploadRequestRef.current += 1; };
-  }, [entity.id, currentFlag, disabled]);
+  }, [entity.id, currentFlag]);
 
   useEffect(() => setUploadError(""), [entity.id]);
 
@@ -700,6 +706,7 @@ function FlagEditor({
 
       <CountrySearchSelect
         label="Choose a flag"
+        selectingFlag
         value={currentFlag.kind === "builtin" && currentFlag.id !== "neutral" ? currentFlag.id : ""}
         options={options}
         onChange={(flagId) => {
@@ -708,18 +715,16 @@ function FlagEditor({
           setUploadError("");
           onChange(builtinCountryFlag(flagId));
         }}
-        disabled={disabled}
         placeholder="Search flags"
         clearable={false}
       />
 
       <div className="flag-actions">
-        <label className={disabled ? "button-like compact disabled" : "button-like compact"}>
+        <label className="button-like compact">
           <Upload size={15} aria-hidden="true" /> Upload image
           <input
             type="file"
             accept="image/png,image/jpeg,image/webp,image/svg+xml"
-            disabled={disabled}
             onChange={(event) => {
               const file = event.target.files?.[0];
               event.target.value = "";
@@ -740,7 +745,7 @@ function FlagEditor({
         <button
           type="button"
           className="compact"
-          disabled={disabled || countryFlagEquals(currentFlag, defaultFlag)}
+          disabled={countryFlagEquals(currentFlag, defaultFlag)}
           onClick={() => {
             uploadRequestRef.current += 1;
             setUploadError("");
@@ -765,7 +770,7 @@ export function CountrySearchSelect({
   onChange,
   disabled = false,
   placeholder,
-  resetAfterChange = false,
+  selectingFlag = false,
   clearable = true,
   clearLabel = "Clear country selection",
 }: {
@@ -775,7 +780,7 @@ export function CountrySearchSelect({
   onChange: (value: string) => void;
   disabled?: boolean;
   placeholder: string;
-  resetAfterChange?: boolean;
+  selectingFlag?: boolean;
   clearable?: boolean;
   clearLabel?: string;
 }) {
@@ -784,22 +789,18 @@ export function CountrySearchSelect({
   const inputRef = useRef<HTMLInputElement | null>(null);
   const listboxRef = useRef<HTMLDivElement | null>(null);
   const selectedOption = options.find((option) => option.id === value);
-  const [query, setQuery] = useState(selectedOption?.name ?? "");
+  const [query, setQuery] = useState<string>();
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
 
-  useEffect(() => {
-    setQuery(selectedOption?.name ?? "");
-  }, [selectedOption?.name]);
-
   const filteredOptions = useMemo(
-    () => filterCountryOptions(options, query, value),
-    [options, query, value],
+    () => filterCountryOptions(options, query ?? ""),
+    [options, query],
   );
   const activeOptionIndex = Math.min(activeIndex, Math.max(0, filteredOptions.length - 1));
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || activeOptionIndex < 0) return;
     listboxRef.current?.querySelectorAll<HTMLElement>('[role="option"]')[activeOptionIndex]?.scrollIntoView({ block: "nearest" });
   }, [activeOptionIndex, open, query]);
 
@@ -809,7 +810,7 @@ export function CountrySearchSelect({
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) {
           setOpen(false);
-          setQuery(selectedOption?.name ?? "");
+          setQuery(undefined);
         }
       }}
     >
@@ -822,16 +823,22 @@ export function CountrySearchSelect({
           role="combobox"
           aria-labelledby={labelId}
           aria-autocomplete="list"
-          aria-controls={listboxId}
+          aria-controls={open ? listboxId : undefined}
           aria-expanded={open}
-          aria-activedescendant={open && filteredOptions.length > 0 ? `${listboxId}-${activeOptionIndex}` : undefined}
+          aria-activedescendant={open && activeOptionIndex >= 0 && filteredOptions.length > 0 ? `${listboxId}-${activeOptionIndex}` : undefined}
           autoComplete="off"
-          value={query}
+          value={query ?? selectedOption?.name ?? ""}
           disabled={disabled}
           placeholder={placeholder}
+          onClick={() => {
+            if (!open) {
+              setActiveIndex(selectedOption ? -1 : 0);
+              setOpen(true);
+            }
+          }}
           onFocus={(event) => {
             event.currentTarget.select();
-            setActiveIndex(0);
+            setActiveIndex(selectedOption ? -1 : 0);
             setOpen(true);
           }}
           onChange={(event) => {
@@ -843,22 +850,26 @@ export function CountrySearchSelect({
             if (event.key === "ArrowDown" || event.key === "ArrowUp") {
               event.preventDefault();
               setOpen(true);
-              if (open && filteredOptions.length > 0) {
-                setActiveIndex((index) => (index + (event.key === "ArrowDown" ? 1 : -1) + filteredOptions.length) % filteredOptions.length);
+              if (filteredOptions.length > 0) {
+                const down = event.key === "ArrowDown";
+                const count = filteredOptions.length;
+                setActiveIndex(!open || activeOptionIndex < 0
+                  ? down ? 0 : count - 1
+                  : (activeOptionIndex + (down ? 1 : -1) + count) % count);
               }
               return;
             }
             if (event.key === "Escape") {
               event.preventDefault();
               setOpen(false);
-              setQuery(selectedOption?.name ?? "");
+              setQuery(undefined);
               return;
             }
-            if (event.key === "Enter" && filteredOptions.length > 0 && (open || filteredOptions.length === 1)) {
+            if (event.key === "Enter" && open && activeOptionIndex >= 0 && filteredOptions.length > 0) {
               event.preventDefault();
-              const option = filteredOptions[Math.min(activeIndex, filteredOptions.length - 1)];
+              const option = filteredOptions[activeOptionIndex];
               onChange(option.id);
-              setQuery(resetAfterChange ? "" : option.name);
+              setQuery(undefined);
               setActiveIndex(0);
               setOpen(false);
               if (window.matchMedia("(pointer: coarse)").matches) inputRef.current?.blur();
@@ -874,7 +885,7 @@ export function CountrySearchSelect({
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => {
               onChange("");
-              setQuery("");
+              setQuery(undefined);
               setActiveIndex(0);
               setOpen(true);
               inputRef.current?.focus();
@@ -901,43 +912,27 @@ export function CountrySearchSelect({
                 onMouseEnter={() => setActiveIndex(index)}
                 onClick={() => {
                   onChange(option.id);
-                  setQuery(resetAfterChange ? "" : option.name);
+                  setQuery(undefined);
                   setActiveIndex(0);
                   setOpen(false);
                   if (window.matchMedia("(pointer: coarse)").matches) inputRef.current?.blur();
                 }}
               >
-                <span>{option.name}</span>
+                <img
+                  src={getCountryFlagUrl(selectingFlag ? builtinCountryFlag(option.id) : option.flag)}
+                  alt=""
+                  width="20"
+                  height="15"
+                />
+                <span>{countrySearchName(option)}</span>
                 <small>{option.meta ?? option.id}</small>
               </button>
             ))
           ) : (
-            <div className="country-search-empty" role="status">{label === "Choose a flag" ? "No flags found. Try another name." : "No countries found. Try another name."}</div>
+            <div className="country-search-empty" role="status">{selectingFlag ? "No flags found. Try another name." : "No countries found. Try another name."}</div>
           )}
         </div>
       ) : null}
-    </div>
-  );
-}
-
-function RegionSummary({
-  title,
-  name,
-  className = "",
-  children,
-}: {
-  title: string;
-  name: string;
-  className?: string;
-  children?: React.ReactNode;
-}) {
-  return (
-    <div className={["region-detail", className].filter(Boolean).join(" ")}>
-      <div className="region-detail-header">
-        <span>{title}</span>
-        <strong>{name}</strong>
-      </div>
-      {children}
     </div>
   );
 }
@@ -946,27 +941,32 @@ function RegionList({
   regions,
   focusedRegionId,
   onSelect,
-  className = "",
+  searchable,
 }: {
   regions: RegionPanelRow[];
   focusedRegionId: string;
   onSelect: (regionId: string) => void;
-  className?: string;
+  searchable: boolean;
 }) {
+  const { matches, search } = useRegionSearch(regions);
   return (
-    <div className={["region-list", className].filter(Boolean).join(" ")} role="list">
-      {regions.map((region) => (
-        <div key={region.id} role="listitem">
-          <button
-            className={focusedRegionId === region.id ? "region-row active" : "region-row"}
-            onClick={() => onSelect(region.id)}
-          >
-            <span>{region.displayName}</span>
-            <small>{region.type}</small>
-          </button>
-        </div>
-      ))}
-    </div>
+    <>
+      {searchable ? search : null}
+      <div className="region-list" role="list">
+        {matches.map((region) => (
+          <div key={region.id} role="listitem">
+            <button
+              className={focusedRegionId === region.id ? "region-row active" : "region-row"}
+              onClick={() => onSelect(region.id)}
+            >
+              <span>{region.displayName}</span>
+              <small>{region.type}</small>
+            </button>
+          </div>
+        ))}
+      </div>
+      {!matches.length ? <p className="hint" role="status">No regions found. Try another name.</p> : null}
+    </>
   );
 }
 
@@ -997,18 +997,16 @@ function CountryList({
 
 function PanelNav({
   mode,
-  readOnly,
   onChangeMode,
 }: {
   mode: EditMode;
-  readOnly: boolean;
   onChangeMode: (mode: EditMode) => void;
 }) {
-  const modes: Array<{ id: EditMode; label: string }> = [
-    { id: "inspect", label: "Inspect" },
-    { id: "transfer", label: "Transfer" },
-    { id: "divide", label: "Divide" },
-    { id: "merge", label: "Merge" },
+  const modes: Array<{ id: EditMode; label: string; icon: typeof MousePointer2 }> = [
+    { id: "inspect", label: "Inspect", icon: MousePointer2 },
+    { id: "transfer", label: "Transfer", icon: ArrowLeftRight },
+    { id: "divide", label: "Divide", icon: Split },
+    { id: "merge", label: "Merge", icon: GitMerge },
   ];
 
   return (
@@ -1036,11 +1034,11 @@ function PanelNav({
               event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[nextIndex]?.focus();
             }}
           >
+            <entry.icon size={17} aria-hidden="true" />
             {entry.label}
           </button>
         ))}
       </div>
-      {readOnly ? <span className="viewer-badge"><Eye size={14} /> View only</span> : null}
     </div>
   );
 }
